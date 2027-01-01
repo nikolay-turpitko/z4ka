@@ -7,4 +7,4 @@
 - **Android** — файл APK из [Releases](https://github.com/nikolay-turpitko/z4ka/releases), когда он там появится.
 - **iPhone** — откройте <https://nikolay-turpitko.github.io/z4ka/> в Safari, затем «Поделиться» → «На экран „Домой“».
 
-Здесь лежит собранное приложение (`docs/`). Исходный код появится позже. Лицензия — MIT (`LICENSE`); стороннее — в `docs/vendor/`.
+Собранное приложение — в ветке [`gh-pages`](https://github.com/nikolay-turpitko/z4ka/tree/gh-pages), исходный код появится позже. Лицензия — MIT (`LICENSE`); стороннее и его лицензии — в папке `vendor/` той же ветки.
