@@ -1,0 +1,16 @@
+<!-- expect: page thrown 150 ms after ready -->
+<!-- A page that comes up (data-app-version, data-app-ready) and throws 150 ms later: late-throw.js beside this page stands in for the app bundle. The check keeps listening after ready until the page has been quiet for a while. -->
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title data-t="app.name"></title>
+<script type="module" src="late-throw.js"></script>
+</head>
+<body>
+<main>
+<span data-t="panel.title"></span>
+</main>
+</body>
+</html>

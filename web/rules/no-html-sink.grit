@@ -1,0 +1,26 @@
+// Rule z4ka/no-html-sink, applied to all of src/. Text reaches the DOM only
+// through textContent and attributes, never parsed as HTML.
+// Known gap: `x.write(...)` on a Document that is not named `document`
+// (needs types; GritQL here is syntactic).
+language js(typescript)
+
+or {
+  `$o.innerHTML` as $n,
+  `$o.outerHTML` as $n,
+  `$o.insertAdjacentHTML` as $n,
+  `$o.setHTMLUnsafe` as $n,
+  `document.write` as $n,
+  `document.writeln` as $n,
+  JsStaticMemberAssignment(member=$m) as $n where { $m <: or { `innerHTML`, `outerHTML` } },
+  JsComputedMemberAssignment(member=$m) as $n where {
+    $m <: or { `"innerHTML"`, `"outerHTML"`, `'innerHTML'`, `'outerHTML'` }
+  },
+  JsComputedMemberExpression(member=$m) as $n where {
+    $m <: or {
+      `"innerHTML"`, `"outerHTML"`, `"insertAdjacentHTML"`, `"setHTMLUnsafe"`,
+      `'innerHTML'`, `'outerHTML'`, `'insertAdjacentHTML'`, `'setHTMLUnsafe'`
+    }
+  }
+} where {
+  register_diagnostic(span=$n, message="z4ka/no-html-sink: HTML parsing sink (innerHTML, outerHTML, insertAdjacentHTML, setHTMLUnsafe, document.write); put text with textContent or attributes. See README.md.")
+}

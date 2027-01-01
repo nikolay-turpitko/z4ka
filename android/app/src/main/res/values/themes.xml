@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- No title bar: the page is the whole screen. Night variant in values-night. -->
+    <!-- No forced dark: the page has its own light and dark themes and the
+         master picks one; MIUI darkened the light theme of the page over it. -->
+    <style name="Z4ka" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:forceDarkAllowed" tools:targetApi="q">false</item>
+    </style>
+</resources>

@@ -1,0 +1,18 @@
+<!-- expect: page data-t="panel.onlyInTemplate" in a <template> -->
+<!-- expect: page data-t-aria-label="panel.attrOnlyInTemplate" in a <template> -->
+<!-- Keys absent from the catalog only inside a <template> (nested in a second one, for the attribute): no row renders them, so bind never marks them with data-missing. -->
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title data-t="app.name"></title>
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<main data-cloak>
+<span data-t="panel.title"></span>
+<template><p><span data-t="panel.onlyInTemplate"></span></p><template><b data-t-aria-label="panel.attrOnlyInTemplate"></b></template></template>
+</main>
+</body>
+</html>

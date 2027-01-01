@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>bind: фокус при перестановке</title>
+  <link rel="stylesheet" href="bind-panel.css">
+  <script type="module" src="bind-focus.js"></script>
+</head>
+<body>
+  <!-- Does a moved list row keep focus and the selection in its field?
+       "Браузер": the row is moved with insertBefore, nothing restored.
+       "bind": the row is moved by render, which puts focus back if lost. -->
+  <main id="stage">
+    <button type="button" id="go">Проверить</button>
+    <pre id="out">нажмите «Проверить»</pre>
+    <h1>Браузер</h1>
+    <ul id="raw"></ul>
+    <h1>bind</h1>
+    <ul id="bound" data-list="rows">
+      <template data-key="id"><li class="row"><input data-value="name"></li></template>
+    </ul>
+  </main>
+</body>
+</html>

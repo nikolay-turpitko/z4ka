@@ -1,0 +1,43 @@
+version: '3'
+
+# z4ka for Android: the web bundle (../web) inside a thin Kotlin shell.
+# The web bundle needs Go, the APK needs JDK, Gradle and the Android SDK; they
+# may live in different environments (README.md):
+#   go-task -d open-src/web build
+#   go-task -d open-src/android apk
+# No Node, no Android Studio, no Gradle wrapper.
+
+vars:
+  WEB: ../web/dist
+  VERSION_CODE: '{{.VERSION_CODE | default "1"}}'
+  APK: app/build/outputs/apk/debug/app-debug.apk
+
+tasks:
+  apk:
+    desc: "Debug APK with the current web bundle"
+    preconditions:
+      - sh: test -f {{.WEB}}/index.html
+        msg: "no web bundle: run `go-task build` in ../web first"
+    cmds:
+      - >-
+        gradle --console=plain :app:assembleDebug
+        -Pz4ka.web=$PWD/{{.WEB}}
+        -Pz4ka.versionCode={{.VERSION_CODE}}
+      - ls -l {{.APK}}
+
+  release:
+    desc: "Unsigned release APK with the current web bundle (VERSION_CODE=n)"
+    preconditions:
+      - sh: test -f {{.WEB}}/index.html
+        msg: "no web bundle: run `go-task dist` in ../web first"
+    cmds:
+      - >-
+        gradle --console=plain :app:assembleRelease
+        -Pz4ka.web=$PWD/{{.WEB}}
+        -Pz4ka.versionCode={{.VERSION_CODE}}
+      - ls -l app/build/outputs/apk/release/
+
+  install:
+    desc: "Install the debug APK on the connected phone (adb -s via ADB_SERIAL)"
+    cmds:
+      - adb {{if .ADB_SERIAL}}-s {{.ADB_SERIAL}}{{end}} install -r {{.APK}}

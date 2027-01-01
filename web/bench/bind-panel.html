@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <!-- The release policy, as in static/index.html. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>bind: замер панели</title>
+  <link rel="stylesheet" href="bind-panel.css">
+  <script type="module" src="bind-panel.js"></script>
+</head>
+<body>
+  <!-- Synthetic markup for the measurement only, not a product screen: a
+       panel-sized list (~30 rows) with the attributes a panel uses. -->
+  <template id="panel">
+    <section class="panel">
+      <header>
+        <h1 data-t="panel.title"></h1>
+        <span class="count" data-field="count"></span>
+        <button type="button" data-action="add" data-t="panel.add"></button>
+      </header>
+      <ul data-list="clients">
+        <template data-key="id">
+          <li class="row" data-class-debtor="isDebtor" data-class-due="isDue" data-class-paused="isPaused">
+            <span class="name" data-field="name"></span>
+            <span class="phone" data-field="phone" data-attr-title="phoneHint"></span>
+            <span class="next" data-field="nextVisit"></span>
+            <span class="balance" data-field="balance" data-class-negative="isDebtor"></span>
+            <span class="badge" data-show="isDebtor" data-t="row.debt"></span>
+            <span class="badge" data-show="isDue" data-t="row.due"></span>
+            <span class="note" data-hide="noNote" data-field="note"></span>
+            <button type="button" data-action="pay" data-t="row.pay" data-attr-disabled="payOff"></button>
+            <button type="button" data-action="open" data-t-aria-label="row.open" data-arg-tab="card">›</button>
+          </li>
+        </template>
+      </ul>
+    </section>
+  </template>
+  <main id="stage"></main>
+  <pre id="out">замер идёт…</pre>
+</body>
+</html>

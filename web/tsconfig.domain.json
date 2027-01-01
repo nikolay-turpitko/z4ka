@@ -1,0 +1,10 @@
+{
+  // The domain is checked a second time without the DOM library: a browser API
+  // used in src/domain/ (document, window, performance, fetch, IndexedDB,
+  // localStorage, setTimeout, console) does not compile.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "lib": ["ES2023"]
+  },
+  "include": ["src/domain/**/*.ts", "src/testing/deno.d.ts", "src/lib-strict.d.ts"]
+}

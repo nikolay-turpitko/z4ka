@@ -1,0 +1,7 @@
+{
+  // Negative examples are checked with the project's own flags: if a flag is
+  // removed from ../tsconfig.json, its example here stops failing and
+  // go-task check reports it.
+  "extends": "../tsconfig.json",
+  "include": ["src/**/*.ts", "../src/lib-strict.d.ts", "../src/lib-strict-dom.d.ts"]
+}

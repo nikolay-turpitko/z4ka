@@ -1,0 +1,12 @@
+{
+  // The service worker (src/sw/sw.ts) is checked a second time on its own,
+  // with the WebWorker library instead of the DOM: a page API used in the
+  // worker does not compile. Flags are the project's, by extends.
+  // Not lib-strict-dom.d.ts: the worker never calls Response.json().
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "lib": ["ES2023", "WebWorker"]
+  },
+  "include": ["src/sw/sw.ts", "src/sw/build.d.ts", "src/lib-strict.d.ts"],
+  "exclude": []
+}

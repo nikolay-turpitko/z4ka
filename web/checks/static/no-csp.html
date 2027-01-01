@@ -1,0 +1,17 @@
+<!-- expect: page has no Content-Security-Policy meta -->
+<!-- expect: page Content Security Policy -->
+<!-- A page without its own CSP: the shipped file must carry it. The check still holds the page to the release CSP by its header, so the inline script is refused. -->
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title data-t="app.name"></title>
+<script type="module" src="app.js"></script>
+<script>document.title = "x";</script>
+</head>
+<body>
+<main data-cloak>
+<span data-t="panel.title"></span>
+</main>
+</body>
+</html>

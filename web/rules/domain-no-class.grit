@@ -1,0 +1,10 @@
+// Rule z4ka/domain-no-class, applied to src/domain/ by biome.json overrides.
+language js(typescript)
+
+or {
+  JsClassDeclaration() as $n,
+  JsClassExpression() as $n,
+  JsClassExportDefaultDeclaration() as $n
+} where {
+  register_diagnostic(span=$n, message="z4ka/domain-no-class: no classes in src/domain/; data are plain objects, behaviour is functions. See README.md.")
+}

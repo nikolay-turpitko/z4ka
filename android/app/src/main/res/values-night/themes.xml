@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- No forced dark: the page has its own light and dark themes and the
+         master picks one; MIUI darkened the light theme of the page over it. -->
+    <style name="Z4ka" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:forceDarkAllowed" tools:targetApi="q">false</item>
+        <!-- The window shows before the page paints. Material's own #303030 is
+             lighter than the start screen and the page both, and the start
+             flickered; this is the page's blank colour, Canvas of a dark
+             page (web/static/app.css). -->
+        <item name="android:windowBackground">@color/blank</item>
+    </style>
+</resources>

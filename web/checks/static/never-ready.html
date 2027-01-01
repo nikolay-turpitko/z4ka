@@ -1,0 +1,16 @@
+<!-- expect: page never ready -->
+<!-- A bundle that runs (data-app-version) but never finishes its first render: never-ready.js beside this page stands in for the app bundle. -->
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title data-t="app.name"></title>
+<script type="module" src="never-ready.js"></script>
+</head>
+<body>
+<main>
+<span data-t="panel.title"></span>
+</main>
+</body>
+</html>

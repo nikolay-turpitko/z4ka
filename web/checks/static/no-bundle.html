@@ -1,0 +1,17 @@
+<!-- expect: page the bundle did not run -->
+<!-- expect: page data-cloak -->
+<!-- Without the bundle nothing removes data-cloak: the page stays blank. -->
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title data-t="app.name"></title>
+
+</head>
+<body>
+<main data-cloak>
+<span data-t="panel.title"></span>
+</main>
+</body>
+</html>

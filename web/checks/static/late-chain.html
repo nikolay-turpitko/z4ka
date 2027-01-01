@@ -1,0 +1,16 @@
+<!-- expect: page thrown 150 ms after the last console message -->
+<!-- A page that comes up (data-app-version, data-app-ready), writes to the console three times, 100 ms apart, and throws 150 ms after the last message: late-chain.js beside this page stands in for the app bundle. Each message restarts the quiet period of the check. -->
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title data-t="app.name"></title>
+<script type="module" src="late-chain.js"></script>
+</head>
+<body>
+<main>
+<span data-t="panel.title"></span>
+</main>
+</body>
+</html>

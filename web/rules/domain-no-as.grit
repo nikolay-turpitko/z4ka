@@ -1,0 +1,11 @@
+// Rule z4ka/domain-no-as, applied to src/domain/ except brand constructor files
+// (*.brand.ts) by biome.json overrides. `as const` is allowed: it narrows,
+// it does not assert.
+language js(typescript)
+
+or {
+  TsAsExpression(ty=$ty) as $n where { not $ty <: TsReferenceType(name=`const`) },
+  TsTypeAssertionExpression() as $n
+} where {
+  register_diagnostic(span=$n, message="z4ka/domain-no-as: type assertion in src/domain/; only brand constructors (files named *.brand.ts) may use `as`. Validate and narrow instead. See README.md.")
+}

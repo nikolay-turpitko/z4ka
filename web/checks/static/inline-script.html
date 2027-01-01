@@ -1,0 +1,17 @@
+<!-- expect: page Content Security Policy -->
+<!-- An inline script breaks the release CSP: the browser refuses it and says so. -->
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title data-t="app.name"></title>
+<script type="module" src="app.js"></script>
+<script>document.title = "x";</script>
+</head>
+<body>
+<main data-cloak>
+<span data-t="panel.title"></span>
+</main>
+</body>
+</html>

@@ -1,0 +1,18 @@
+<!-- expect: pass -->
+<!-- A page every page check must accept: known keys, a known action, a known submit handler, the bundle under the release CSP. -->
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title data-t="app.name"></title>
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<main data-cloak>
+<h1 data-t="panel.title"></h1>
+<button type="button" data-action="openScreen" data-arg-screen="panel" data-t="nav.panel"></button>
+<form data-submit="saveSeries"><button type="submit" data-t="series.submit"></button></form>
+</main>
+</body>
+</html>

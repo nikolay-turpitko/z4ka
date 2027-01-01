@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>bind: сброс поля — А и В</title>
+  <link rel="stylesheet" href="bind-panel.css">
+  <script type="module" src="bind-reset.js"></script>
+</head>
+<body>
+  <!-- Try-out of two ways to give a field back to the view after the master
+       changed it. Synthetic, not a product screen. Saving takes 0.5 s. -->
+  <main id="stage" class="demo">
+    <p>Цена занятия в виде: <b data-field="price"></b> ₽
+      <button type="button" data-action="bump">Цена +100 (меняет вид)</button></p>
+
+    <h1>А — код вызывает ui.reset(форма)</h1>
+    <form data-submit="payA">
+      <label>Сумма <input name="amount" type="number" required data-value="amount"></label>
+      <label>Заметка <input name="note" data-value="note"></label>
+      <label><input name="cash" type="checkbox" data-value="cash"> наличными</label>
+      <button>Записать</button>
+    </form>
+
+    <h1>В — код вызывает form.reset(), есть кнопка «Сброс»</h1>
+    <form data-submit="payV">
+      <label>Сумма <input name="amount" type="number" required data-value="amount" value="0"></label>
+      <label>Заметка <input name="note" data-value="note"></label>
+      <label><input name="cash" type="checkbox" data-value="cash"> наличными</label>
+      <button>Записать</button>
+      <button type="reset">Сброс</button>
+    </form>
+
+    <h1>Записано</h1>
+    <ul data-list="log">
+      <template data-key="id"><li data-field="text"></li></template>
+    </ul>
+  </main>
+</body>
+</html>

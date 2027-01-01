@@ -1,0 +1,43 @@
+{
+  // The strict flag set (README.md, «Где держится каждое правило»),
+  // plus what tsgo, esbuild and Deno need to agree on imports (see README.md).
+  // Every flag below has a negative example in checks/; go-task check fails if
+  // one of them stops firing.
+  "compilerOptions": {
+    // The strict flag set.
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "exactOptionalPropertyTypes": true,
+    "noImplicitOverride": true,
+    "noImplicitReturns": true,
+    "noFallthroughCasesInSwitch": true,
+    "noPropertyAccessFromIndexSignature": true,
+    "verbatimModuleSyntax": true,
+    "isolatedModules": true,
+    "erasableSyntaxOnly": true,
+
+    // Imports: relative specifiers carry the real ".ts" extension. Deno needs it,
+    // esbuild accepts it, tsgo needs allowImportingTsExtensions (only with noEmit).
+    "allowImportingTsExtensions": true,
+    "module": "preserve",
+    "moduleResolution": "bundler",
+    "noEmit": true,
+    // The localization catalog is JSON, imported with { type: "json" }.
+    "resolveJsonModule": true,
+
+    // Runtime: the oldest browsers we test on (Chrome 158, Safari 27) and the bundle target.
+    "target": "ES2022",
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "types": [],
+    "forceConsistentCasingInFileNames": true,
+
+    // Speed: skip checking .d.ts files (TypeScript's own DOM lib is most of the
+    // 0.5 s of a run; with this, 0.09 s). Our own .d.ts files stay tiny and are
+    // still linted by Biome.
+    "skipLibCheck": true
+  },
+  "include": ["src/**/*.ts"],
+  // The service worker runs with the WebWorker library, not the DOM: it has
+  // its own config, tsconfig.sw.json.
+  "exclude": ["src/sw/sw.ts", "src/sw/build.d.ts"]
+}

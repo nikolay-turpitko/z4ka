@@ -1,0 +1,13 @@
+// Rule z4ka/domain-no-clock, applied to src/domain/ by biome.json overrides.
+// `new Date(ms)` and `Date.UTC(...)` stay allowed: they convert, not read.
+// `performance` is not in the domain's lib at all (tsconfig.domain.json).
+language js(typescript)
+
+or {
+  `Date.now()` as $n,
+  `new Date()` as $n,
+  `Date()` as $n,
+  `performance.now()` as $n
+} where {
+  register_diagnostic(span=$n, message="z4ka/domain-no-clock: the domain does not read the clock; take `now` as an argument. See README.md.")
+}

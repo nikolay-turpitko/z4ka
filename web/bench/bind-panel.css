@@ -1,0 +1,18 @@
+body { font: 15px/1.35 system-ui, sans-serif; margin: 0; }
+.panel header { display: flex; gap: 8px; align-items: center; padding: 8px 12px; position: sticky; top: 0; background: #fff; }
+.panel h1 { font-size: 18px; margin: 0; flex: 1; }
+.panel ul { list-style: none; margin: 0; padding: 0; }
+.row { display: grid; grid-template-columns: 1fr auto auto; gap: 2px 8px; padding: 8px 12px; border-bottom: 1px solid #ddd; align-items: center; }
+.row .name { font-weight: 600; }
+.row .phone, .row .next, .row .note { color: #666; font-size: 13px; }
+.row .balance { text-align: right; font-variant-numeric: tabular-nums; }
+.row.debtor { background: #fff4f2; }
+.row.due .next { color: #b35c00; }
+.row.paused { opacity: 0.6; }
+.negative { color: #c0392b; }
+.badge { font-size: 12px; padding: 1px 6px; border-radius: 8px; background: #eee; }
+#out { font: 12px/1.3 monospace; white-space: pre-wrap; padding: 8px 12px; }
+.demo { padding: 8px 12px; }
+.demo form { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 8px; }
+.demo input[type=number] { width: 6em; }
+.demo h1 { font-size: 16px; margin: 16px 0 6px; }

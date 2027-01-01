@@ -1,0 +1,16 @@
+<!-- expect: page no submit handler "noSuchForm" -->
+<!-- A form names a submit handler the code does not have. -->
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title data-t="app.name"></title>
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<main data-cloak>
+<form data-submit="noSuchForm"><button type="submit" data-t="action.sell"></button></form>
+</main>
+</body>
+</html>

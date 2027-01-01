@@ -1,0 +1,9 @@
+// Rule z4ka/no-secure-context-only, applied to all of src/. The page also runs
+// over plain HTTP (a phone on the LAN during development), where APIs limited
+// to a secure context are missing and the page stops before the first render.
+// Known gap: only the names below; GritQL here is syntactic.
+language js(typescript)
+
+`$o.randomUUID` as $n where {
+  register_diagnostic(span=$n, message="z4ka/no-secure-context-only: crypto.randomUUID needs a secure context and is missing over plain HTTP; use uuidV4 from src/shell/uuid.ts (crypto.getRandomValues).")
+}

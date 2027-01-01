@@ -1,0 +1,239 @@
+version: '3'
+
+# z4ka client prototype: the strict TypeScript build. Rules and their reasons:
+# README.md («Где держится каждое правило»).
+# No Node/npm. Tools live in .bin/ (ignored), made by `go-task tools`; after
+# that, `check` and `fmt` touch neither the network nor anything outside this
+# directory (the bundle goes to dist/; `fmt` caches in .bin/). Step caches of
+# `check` go to the system temp dir instead, one per step and per run, removed
+# after the step: the steps run in parallel and several check-outs run `check`
+# at once.
+
+# Steps of `check` run in parallel; each step's output is printed in one
+# piece, and only when the step fails.
+output:
+  group:
+    error_only: true
+
+vars:
+  BIN: .bin
+  BIOME_LINT: .bin/biome lint --error-on-warnings
+  DENO_TEST: .bin/deno test --no-check --no-config --no-lock --no-remote --no-npm --no-prompt
+  # Build version, passed in explicitly (`go-task build APP_VERSION=...`); the
+  # code never reads VCS. `check` builds "dev"; `go-task dist` takes the Fossil
+  # checkout hash (fossil writes ~/.fossil, so it stays out of check).
+  APP_VERSION: dev
+  # Output folder of `build`, replaced whole. Another folder keeps a second
+  # build from racing dist/: `go-task build DIST=/abs/dir`.
+  DIST: dist
+  # The page check (cmd/browsertest page): pages to check are appended. It
+  # bundles src/main.ts on its own, so it does not wait for `build` and does
+  # not race its `rm -rf dist`.
+  PAGE_CHECK: >-
+    .bin/browsertest page -static static -entry src/main.ts -catalog src/i18n/ru.json
+    -esbuild .bin/esbuild -shell .bin/chs/chrome-headless-shell
+
+# XDG_CACHE_HOME is set per step below, to that step's own temp dir: Biome
+# creates an (empty) dir there. Not set here, because in `tools` it would move
+# Go's build cache.
+env:
+  DENO_DIR: '{{.TASKFILE_DIR}}/.bin/deno-dir'
+  DENO_NO_UPDATE_CHECK: '1'
+
+tasks:
+  default:
+    cmds:
+      - task: check
+
+  tools:
+    desc: "Fetch Biome, Deno and Chrome's headless shell (pinned, SHA-256 checked) and build esbuild, tsgo, the project checks, the code generator and the browser test runner into .bin/, run their tests (network on first run)"
+    cmds:
+      - scripts/tools.sh fetch
+      # -buildvcs=false: go build would ask fossil for the revision and fail without it.
+      - go build -buildvcs=false -o {{.BIN}}/ github.com/evanw/esbuild/cmd/esbuild github.com/microsoft/typescript-go/cmd/tsgo ./cmd/projcheck ./cmd/negcheck ./cmd/browsertest ./cmd/codegen
+      - go vet ./...
+      # The tools' own tests: Go code changes only here, so they run here, not in check.
+      - go test -buildvcs=false -count=1 ./...
+      - '{{.BIN}}/esbuild --version | sed "s/^/esbuild /"; {{.BIN}}/tsgo --version | sed "s/^/tsgo /"'
+
+  check:
+    desc: "The gate: generated code up to date, format, lint, typecheck, project rules, negative examples, tests, bundle + budget + release check"
+    deps: [tools-ready]
+    cmds:
+      # Independent steps run in parallel; a failing step prints its output.
+      - task: gate
+
+  # Biome 2 walks the whole project before it lints (the module graph), dist/
+  # included, while `build` runs rm -rf dist: biome.json keeps dist/ out of
+  # that walk (`!!**/dist`), else Biome fails now and then with "No such file"
+  # (2026-12-22: `biome lint` beside a dist/ rebuild loop failed 11 of 300
+  # runs, 0 of 300 with the exclusion; then 50 gate runs in a row green, about
+  # 11 s each, the same as before; per-step caches alone did not help).
+  gate:
+    internal: true
+    deps: [gen-check, fmt-check, lint, typecheck, rules, negative, test, browser, page, build]
+
+  quick:
+    desc: "Edit loop: typecheck, tests, bundle (a subset of check)"
+    deps: [tools-ready]
+    cmds:
+      - task: typecheck
+      - task: test
+      - task: build
+
+  fmt:
+    desc: "Apply formatting and import order (TypeScript via Biome, Go via gofmt); lint fixes are not applied"
+    deps: [tools-ready]
+    env:
+      XDG_CACHE_HOME: '{{.TASKFILE_DIR}}/.bin/cache'
+    cmds:
+      - '{{.BIN}}/biome check --write --linter-enabled=false src checks'
+      - '{{.BIN}}/projcheck gofmt -w cmd'
+
+  gen:
+    desc: "Regenerate the generated TypeScript (cmd/codegen): src/i18n/keys.gen.ts, the union of the catalog keys of src/i18n/ru.json, and src/shell/markup.gen.ts, the view type and the action and submit names of static/index.html; run after editing the catalog or the page"
+    deps: [tools-ready]
+    cmds:
+      - '{{.BIN}}/codegen catalog -in src/i18n/ru.json -out src/i18n/keys.gen.ts'
+      - '{{.BIN}}/codegen markup -html static/index.html -catalog src/i18n/ru.json -out src/shell/markup.gen.ts'
+
+  # Regeneration without a difference: the committed generated files are what
+  # their sources give now.
+  gen-check:
+    internal: true
+    cmds:
+      - '{{.BIN}}/codegen catalog -check -in src/i18n/ru.json -out src/i18n/keys.gen.ts'
+      - '{{.BIN}}/codegen markup -check -html static/index.html -catalog src/i18n/ru.json -out src/shell/markup.gen.ts'
+
+  fmt-check:
+    internal: true
+    vars:
+      CACHE: {sh: 'mktemp -d -t z4ka-gate-fmt-check-XXXXXX'}
+    env:
+      XDG_CACHE_HOME: '{{.CACHE}}'
+    cmds:
+      - defer: rm -rf '{{.CACHE}}'
+      - '{{.BIN}}/biome check --linter-enabled=false src checks'
+      - '{{.BIN}}/projcheck gofmt cmd'
+
+  lint:
+    desc: "Biome lint with the project rules (biome.json, rules/*.grit)"
+    vars:
+      CACHE: {sh: 'mktemp -d -t z4ka-gate-lint-XXXXXX'}
+    env:
+      XDG_CACHE_HOME: '{{.CACHE}}'
+    cmds:
+      - defer: rm -rf '{{.CACHE}}'
+      - '{{.BIOME_LINT}} src'
+
+  typecheck:
+    desc: "tsgo: whole project with DOM, then src/domain/ without DOM, then the service worker with the WebWorker library instead of DOM"
+    cmds:
+      - '{{.BIN}}/tsgo -p tsconfig.json'
+      - '{{.BIN}}/tsgo -p tsconfig.domain.json'
+      - '{{.BIN}}/tsgo -p tsconfig.sw.json'
+
+  rules:
+    desc: "Project rules Biome cannot express (cmd/projcheck)"
+    cmds:
+      - '{{.BIN}}/projcheck src'
+
+  negative:
+    desc: "Every negative example in checks/ still fails for its stated reason"
+    vars:
+      CACHE: {sh: 'mktemp -d -t z4ka-gate-negative-XXXXXX'}
+    env:
+      XDG_CACHE_HOME: '{{.CACHE}}'
+    cmds:
+      - defer: rm -rf '{{.CACHE}}'
+      - >-
+        {{.BIN}}/negcheck -dir checks -tsgo {{.BIN}}/tsgo -projcheck {{.BIN}}/projcheck
+        -biome-lint '{{.BIOME_LINT}}' -deno-test '{{.DENO_TEST}}' -page '{{.PAGE_CHECK}} -work {{.CACHE}}'
+
+  test:
+    desc: "Tests (*_test.ts) under Deno with no permissions"
+    cmds:
+      - '{{.DENO_TEST}} --quiet src/'
+
+  browser:
+    desc: "Browser tests (*.browser-test.ts) in Chrome's headless shell, page under the release CSP (cmd/browsertest)"
+    vars:
+      CACHE: {sh: 'mktemp -d -t z4ka-gate-browser-XXXXXX'}
+    cmds:
+      - defer: rm -rf '{{.CACHE}}'
+      - '{{.BIN}}/browsertest -src src -work {{.CACHE}} -esbuild {{.BIN}}/esbuild -shell {{.BIN}}/chs/chrome-headless-shell'
+
+  page:
+    desc: "The app page (static/index.html with the bundle of src/main.ts) in the headless shell under the release CSP: it carries that CSP itself, connects to bind and finishes its first render (data-app-ready) with no page errors or CSP violations, nothing left with data-cloak or data-missing, every key inside templates in the catalog (cmd/browsertest page)"
+    vars:
+      CACHE: {sh: 'mktemp -d -t z4ka-gate-page-XXXXXX'}
+    cmds:
+      - defer: rm -rf '{{.CACHE}}'
+      - '{{.PAGE_CHECK}} -work {{.CACHE}} static/index.html'
+
+  bench-bind:
+    desc: "Serve the bind pages of bench/ (render timing, focus on reorder, field reset try-out) on BENCH_ADDR, by default 127.0.0.1:8090 for a phone over adb reverse; bundles stay in memory (README, «Замер bind»)"
+    deps: [tools-ready]
+    vars:
+      BENCH_ADDR: '{{.BENCH_ADDR | default "127.0.0.1:8090"}}'
+    cmds:
+      - '{{.BIN}}/esbuild src/bench/bind-panel.ts src/bench/bind-focus.ts src/bench/bind-reset.ts --bundle --minify --format=esm --target=es2022 --charset=utf8 --log-level=info --outdir=bench --servedir=bench --serve={{.BENCH_ADDR}}'
+
+  palette:
+    desc: "Recompute static/palette.css (Material 3 colours for Beer CSS) from the seed in scripts/palette.ts (network on first run; not part of check)"
+    cmds:
+      - '{{.BIN}}/deno run --no-config --no-prompt --frozen --lock=scripts/palette.lock --allow-write=static/palette.css scripts/palette.ts'
+
+  build:
+    desc: "Bundle src/main.ts into dist/ (DIST) with esbuild, check the size budget and that the build carries no debug code and no code from strings"
+    cmds:
+      - rm -rf {{.DIST}}
+      - >-
+        {{.BIN}}/esbuild src/main.ts --bundle --minify --format=esm --target=es2022
+        --charset=utf8 --sourcemap --log-level=warning
+        --define:__APP_VERSION__='"{{.APP_VERSION}}"'
+        --outfile={{.DIST}}/app.js
+      # Markup and styles are plain files (static/), copied; ours lose their
+      # comments (esbuild drops those of CSS) and stay readable otherwise.
+      - cp -R static/. {{.DIST}}/
+      - '{{.BIN}}/projcheck strip {{.DIST}}/index.html'
+      - '{{.BIN}}/esbuild static/app.css static/palette.css --charset=utf8 --log-level=warning --outdir={{.DIST}} --allow-overwrite'
+      # Last of the files: the worker lists and hashes everything before it.
+      - task: sw
+        vars: {DIST: '{{.DIST}}', APP_VERSION: '{{.APP_VERSION}}'}
+      - '{{.BIN}}/projcheck budget {{.DIST}}/app.js'
+      # Every file of the release, source map included: no WebSocket, no
+      # new Function, no 'unsafe-eval' (README).
+      - '{{.BIN}}/projcheck release {{.DIST}}'
+
+  sw:
+    desc: "Service worker and its precache list into DIST (after the app and the static files are there): precache.json lists every file with its SHA-256, sw.js carries the list's hash; the team's debug build calls it too"
+    deps: [tools-ready]
+    cmds:
+      # The hash goes into sw.js, so each build is a new worker with a new
+      # cache. No source map: nothing in the worker is worth one.
+      - >-
+        H=$({{.BIN}}/projcheck precache -version '{{.APP_VERSION}}' {{.DIST}}) &&
+        {{.BIN}}/esbuild src/sw/sw.ts --bundle --minify --format=iife --target=es2022
+        --charset=utf8 --log-level=warning
+        --define:__PRECACHE_HASH__="\"$H\""
+        --outfile={{.DIST}}/sw.js
+
+  dist:
+    desc: "Release-style build: version = Fossil checkout hash (needs fossil; writes ~/.fossil)"
+    vars:
+      VERSION:
+        sh: fossil info | awk '/^checkout:/ {print substr($2, 1, 12)}'
+    cmds:
+      - task: build
+        vars: {APP_VERSION: '{{.VERSION}}'}
+
+  tools-ready:
+    internal: true
+    preconditions:
+      - sh: 'for t in biome deno esbuild tsgo projcheck negcheck browsertest codegen chs/chrome-headless-shell; do test -x {{.BIN}}/$t || exit 1; done'
+        msg: "Tools are missing in .bin/: run go-task tools"
+      - sh: '[ "$(scripts/tools.sh pins)" = "$(printf "biome %s\ndeno %s\nchs %s" "$(cut -d" " -f1 {{.BIN}}/biome.stamp)" "$(cut -d" " -f1 {{.BIN}}/deno.stamp)" "$(cut -d" " -f1 {{.BIN}}/chs.stamp)")" ]'
+        msg: "Tool pins in scripts/tools.sh changed: run go-task tools"
+      - sh: 'test -z "$(find go.mod go.sum cmd -newer {{.BIN}}/negcheck)"'
+        msg: "go.mod or cmd/ changed since the tools were built: run go-task tools"
