@@ -4,10 +4,8 @@
   <meta charset="utf-8">
   <meta name="color-scheme" content="light dark">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <!-- Release policy from day one: only our own origin, no eval. The page check requires exactly this policy (releaseCSP in cmd/browsertest). -->
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <title data-t="app.name"></title>
-  <!-- Beer CSS 5.0.3, its source, patch and licences: vendor/beercss/README.md. Order matters: Beer, then palette.css, then app.css. -->
   <link rel="stylesheet" href="vendor/beercss/beer.min.css">
   <link rel="stylesheet" href="palette.css">
   <link rel="stylesheet" href="app.css">
@@ -38,25 +36,6 @@
     <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
     <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
   </svg>
-  <!--
-    Черновик разметки экранов: панель «Клиенты», новый клиент, новое занятие, расписание,
-    карточка клиента, оплата и график тренировок (три шага).
-    Панель с оплатами без чека и карточка клиента — на данных журнала (src/shell/panel.ts,
-    src/shell/client_card.ts; журнал — в IndexedDB, src/shell/journal_db.ts; пример — src/shell/demo.ts).
-    Новый клиент, новое занятие и оплата пишут в тот же журнал
-    (src/shell/client_new.ts, src/shell/lesson_new.ts, src/shell/payment.ts).
-    График тренировок — черновик без входа: поля статические, сохранение —
-    заглушка (src/shell/sketch.ts). Настройки — тема (src/shell/theme.ts) и данные.
-    Нижняя полоса (#main-bar, в конце) — одна на все экраны, только разделы:
-    «Клиенты», «Расписание», «Настройки». Создание — кнопкой FAB (.fab) на экране
-    раздела. Формы — полноэкранные диалоги (.full-dialog): полосы на них нет,
-    слева «✕», справа «Сохранить» (галочка). Экран показывает src/shell/router.ts: ссылка на
-    экран — запись в истории без перехода по фрагменту адреса; он же отмечает
-    в полосе пункт текущего экрана; data-nav — чей пункт
-    отмечать, если своего у экрана нет.
-    «Назад» и «✕» — шаг назад по истории приложения
-    (src/shell/back.ts), а href ссылки — родитель на случай, когда истории нет.
-  -->
   <main class="responsive" data-cloak>
     <section id="panel" class="screen" aria-labelledby="panel-title">
       <header class="fixed screen-bar">
@@ -84,7 +63,6 @@
         </details>
       </div>
 
-      <!-- Оплаты без чека — из журнала (src/shell/panel.ts): все, не только сегодняшние; ключ строки — id оплаты. -->
       <details class="checks" data-show="panel.checks.isShown">
         <summary class="row">
           <i><svg viewBox="0 0 24 24"><use href="#i-receipt"></use></svg></i>
@@ -112,7 +90,6 @@
       </details>
 
       <h2 id="panel-list-title" class="visually-hidden" data-t="panel.list"></h2>
-      <!-- Строки — из журнала (src/shell/panel.ts): по строке на клиента, ключ — id клиента. -->
       <ul class="list" aria-labelledby="panel-list-title" data-list="panel.rows">
         <template data-key="key">
           <li>
@@ -136,7 +113,6 @@
               <i><svg viewBox="0 0 24 24"><use href="#i-calendar-check"></use></svg></i>
               <span class="visually-hidden" data-t="action.unhold"></span>
             </button>
-            <!-- Место «Оплаты» — всегда: «Состоялось» пропала или «Оплаты» нет — значки не съезжают. -->
             <span class="row-slot">
               <button type="button" class="circle transparent row-action" data-action="openPayment" data-show="canPay">
                 <i><svg viewBox="0 0 24 24"><use href="#i-coin"></use></svg></i>
@@ -185,7 +161,6 @@
       <button type="button" class="square round extra fab" data-action="newLesson"><i><svg viewBox="0 0 24 24"><use href="#i-calendar-plus"></use></svg></i><span class="visually-hidden" data-t="schedule.newLesson"></span></button>
     </section>
 
-    <!-- Карточка клиента: src/shell/client_card.ts. Открывается строкой панели с её клиентом. -->
     <section id="client" class="screen" data-nav="panel" aria-labelledby="client-title">
       <header class="fixed screen-bar">
         <nav>
@@ -209,7 +184,6 @@
         <p class="small-text" data-show="client.isOffer" data-t="client.offer"></p>
       </section>
 
-      <!-- Действия — список Material 3: значок, как в строке панели, и слово. -->
       <h2 id="client-actions-title" class="visually-hidden" data-t="client.actions"></h2>
       <ul class="list card-actions" aria-labelledby="client-actions-title">
         <li>
@@ -265,7 +239,6 @@
         <p class="notes" data-action="toggleNotes" data-class-open="client.notesOpen" data-field="client.notes"></p>
       </section>
 
-      <!-- История пока — только занятия: все начавшиеся, с отметкой и без; отметку можно поставить и снять. -->
       <section aria-labelledby="client-history-title" data-show="client.hasHistory">
         <h2 id="client-history-title" class="h6" data-t="client.history"></h2>
         <ul class="list" data-list="client.history">
@@ -279,7 +252,6 @@
         <button type="button" class="transparent small" data-action="showAllHistory" data-show="client.hasMoreHistory"><span data-t="client.history.all"></span> (<span data-field="client.historyTotal"></span>)</button>
       </section>
 
-      <!-- Оплаты: ошибочную отменяют здесь, с вопросом (#void-payment); правки суммы нет — отмена и новая запись. -->
       <section aria-labelledby="client-payments-title" data-show="client.hasPayments">
         <h2 id="client-payments-title" class="h6" data-t="client.payments"></h2>
         <ul class="list" data-list="client.payments">
@@ -325,8 +297,6 @@
       </section>
     </section>
 
-    <!-- Оплата: src/shell/payment.ts. Открывается с клиентом — из строки панели (и из карточки);
-         долг и новые занятия — одна оплата, дата — сегодняшняя. -->
     <section id="payment" class="screen full-dialog" aria-labelledby="payment-title">
       <header class="fixed screen-bar">
         <nav>
@@ -351,7 +321,6 @@
           </div>
         </div>
 
-        <!-- Галочка — только когда есть из чего выбирать: без долга новые занятия — единственная часть. -->
         <p data-show="payment.hasDebt"><label class="checkbox"><input type="checkbox" name="fresh" data-value="payment.isFresh"><span data-t="payment.fresh"></span></label></p>
         <h2 class="h6" data-hide="payment.hasDebt" data-t="payment.fresh"></h2>
         <p class="small-text" data-show="payment.hasUncharged"><span data-t="payment.uncharged"></span> <span data-field="payment.uncharged"></span></p>
@@ -508,7 +477,6 @@
       </form>
     </section>
 
-    <!-- Пустая база (009, «Пустая база»): свой клиент или выдуманные клиенты примера в ту же базу (src/shell/base.ts, src/main.ts). -->
     <section id="start" class="screen" aria-labelledby="start-title">
       <header class="fixed screen-bar">
         <nav>
@@ -563,7 +531,6 @@
         <label class="radio"><input type="radio" name="density" value="compact" data-action="change:setDensity" data-arg-density="compact"><span data-t="settings.density.compact"></span></label>
       </fieldset>
 
-      <!-- Данные: защита от вытеснения (005, «Сохранность и persist()») и стирание всей базы с вопросом (009, «Настройки → Данные»). -->
       <fieldset>
         <legend data-t="settings.data"></legend>
         <p class="small-text" data-show="settings.isPersisted" data-t="settings.persisted"></p>
@@ -601,7 +568,6 @@
       </form>
     </section>
 
-    <!-- Новое занятие: src/shell/lesson_new.ts. -->
     <section id="lesson-new" class="screen full-dialog" data-nav="schedule" aria-labelledby="lesson-new-title">
       <header class="fixed screen-bar">
         <nav>
@@ -650,13 +616,11 @@
     </section>
   </main>
 
-  <!-- Второе окно (005, «Миграции и несколько окон»): пока другое окно держит приложение, вместо экранов — это (src/main.ts). -->
   <section id="other-window" class="other-window" aria-labelledby="other-window-title" hidden>
     <h1 id="other-window-title" class="h5" data-t="otherWindow.title"></h1>
     <p data-t="otherWindow.text"></p>
   </section>
 
-  <!-- Вопрос перед действием (data-confirm, src/bind/): «Убрать блок» в карточке клиента, «Стереть все данные» в настройках. -->
   <dialog id="confirm" data-confirm-dialog>
     <form method="dialog">
       <p data-confirm-text></p>
@@ -667,7 +631,6 @@
     </form>
   </dialog>
 
-  <!-- Вопрос «Отменить оплату»: называет клиента и сумму, поэтому свой, а не общий #confirm. -->
   <dialog id="void-payment" aria-labelledby="void-payment-title">
     <form method="dialog">
       <h2 id="void-payment-title" class="h6" data-t="client.payment.void.ask"></h2>
@@ -680,9 +643,7 @@
     </form>
   </dialog>
 
-  <!-- Сообщение снизу (src/shell/notice.ts): «Состоялось» выключили — в расписании или в карточке. -->
   <div id="unmarked" class="snackbar" role="status" data-t="notice.unmarked"></div>
-  <!-- Оплату отменили или блок убрали в карточке: что стало с долгом. -->
   <div id="payment-voided" class="snackbar" role="status"><span><span data-t="notice.paymentVoided"></span> <span data-show="client.hasDebt"><span data-t="client.now.debt"></span> <span data-field="client.debt"></span><span data-show="client.hasDebtMoney"> <span data-t="client.debtSep"></span> <span data-field="client.debtMoney"></span></span></span><span data-show="client.isAwaiting"><span data-t="client.now.awaiting"></span> <span data-field="client.awaiting"></span></span><span data-show="client.isSettled" data-t="client.now.settled"></span></span></div>
   <div id="block-removed" class="snackbar" role="status"><span><span data-t="notice.blockRemoved"></span> <span data-show="client.hasDebt"><span data-t="client.now.debt"></span> <span data-field="client.debt"></span><span data-show="client.hasDebtMoney"> <span data-t="client.debtSep"></span> <span data-field="client.debtMoney"></span></span></span><span data-show="client.isAwaiting"><span data-t="client.now.awaiting"></span> <span data-field="client.awaiting"></span></span><span data-show="client.isSettled" data-t="client.now.settled"></span></span></div>
 
