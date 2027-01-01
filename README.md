@@ -18,4 +18,4 @@
 
 Сборка — без Node и npm: инструменты на Go и бинари с закреплёнными версиями (`web/README.md`), APK — Gradle и Android SDK из командной строки (`android/README.md`).
 
-Лицензия — MIT (`LICENSE`); как прислать изменения — `CONTRIBUTING.md`.
+Что нового в версиях — `CHANGELOG.md`. Лицензия — MIT (`LICENSE`); как прислать изменения — `CONTRIBUTING.md`.
