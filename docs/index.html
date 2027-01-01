@@ -1,0 +1,705 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="color-scheme" content="light dark">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <!-- Release policy from day one: only our own origin, no eval. The page check requires exactly this policy (releaseCSP in cmd/browsertest). -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title data-t="app.name"></title>
+  <!-- Beer CSS 5.0.3, its source, patch and licences: vendor/beercss/README.md. Order matters: Beer, then palette.css, then app.css. -->
+  <link rel="stylesheet" href="vendor/beercss/beer.min.css">
+  <link rel="stylesheet" href="palette.css">
+  <link rel="stylesheet" href="app.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <svg class="icon-sprite" aria-hidden="true">
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 13 4 4L19 7"/></symbol>
+    <symbol id="i-coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M10.5 17V7h3a2.5 2.5 0 0 1 0 5H8.5M8.5 14.5h5"/></symbol>
+    <symbol id="i-calendar-check" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="m7.5 15 3 3 6-6"/></symbol>
+    <symbol id="i-receipt" viewBox="0 0 24 24"><path d="M5 3h14v18l-2.33-1.5-2.33 1.5L12 19.5 9.67 21l-2.34-1.5L5 21z"/><path d="M9 8h6M9 12h6M9 16h3"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6"/><path d="M16 4a4 4 0 0 1 0 8"/><path d="M18 15c2.5.5 4 2.5 4 6"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3 2 21h20L12 3z"/><path d="M12 9v5"/><path d="M12 18h.01"/></symbol>
+    <symbol id="i-hourglass" viewBox="0 0 24 24"><path d="M5 3h14M5 21h14"/><path d="M7 3v2c0 3 5 5 5 7s-5 4-5 7v2"/><path d="M17 3v2c0 3-5 5-5 7s5 4 5 7v2"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-dumbbell" viewBox="0 0 24 24"><path d="M7 12h10M7 5v14M17 5v14M2.5 8.5v7M21.5 8.5v7"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6M15 9l-6 6"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3"/><path d="M6 7l1 14h10l1-14"/><path d="M10 11v6M14 11v6"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m16 16 4 4"/></symbol>
+    <symbol id="i-filter" viewBox="0 0 24 24"><path d="M4 5h16l-6 7v6l-4 2v-8L4 5z"/></symbol>
+    <symbol id="i-user-plus" viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6"/><path d="M19 7v6M16 10h6"/></symbol>
+    <symbol id="i-calendar-plus" viewBox="0 0 24 24"><path d="M13 21H3V5h18v7"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M19 15v7M15.5 18.5h7"/></symbol>
+    <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M10.1 5.3L10.3 2.3L13.7 2.3L13.9 5.3L15.5 5.9L17.7 4.0L20.0 6.3L18.1 8.5L18.7 10.1L21.7 10.3L21.7 13.7L18.7 13.9L18.1 15.5L20.0 17.7L17.7 20.0L15.5 18.1L13.9 18.7L13.7 21.7L10.3 21.7L10.1 18.7L8.5 18.1L6.3 20.0L4.0 17.7L5.9 15.5L5.3 13.9L2.3 13.7L2.3 10.3L5.3 10.1L5.9 8.5L4.0 6.3L6.3 4.0L8.5 5.9z"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16"/><path d="M3 10h18M8 3v4M16 3v4M7 14h10M7 17.5h6"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="M19 12H5m6-6-6 6 6 6"/></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  </svg>
+  <!--
+    Черновик разметки экранов: панель «Клиенты», новый клиент, новое занятие, расписание,
+    карточка клиента, оплата и график тренировок (три шага).
+    Панель с оплатами без чека и карточка клиента — на данных журнала (src/shell/panel.ts,
+    src/shell/client_card.ts; журнал — в IndexedDB, src/shell/journal_db.ts; пример — src/shell/demo.ts).
+    Новый клиент, новое занятие и оплата пишут в тот же журнал
+    (src/shell/client_new.ts, src/shell/lesson_new.ts, src/shell/payment.ts).
+    График тренировок — черновик без входа: поля статические, сохранение —
+    заглушка (src/shell/sketch.ts). Настройки — тема (src/shell/theme.ts) и данные.
+    Нижняя полоса (#main-bar, в конце) — одна на все экраны, только разделы:
+    «Клиенты», «Расписание», «Настройки». Создание — кнопкой FAB (.fab) на экране
+    раздела. Формы — полноэкранные диалоги (.full-dialog): полосы на них нет,
+    слева «✕», справа «Сохранить» (галочка). Экран показывает src/shell/router.ts: ссылка на
+    экран — запись в истории без перехода по фрагменту адреса; он же отмечает
+    в полосе пункт текущего экрана; data-nav — чей пункт
+    отмечать, если своего у экрана нет.
+    «Назад» и «✕» — шаг назад по истории приложения
+    (src/shell/back.ts), а href ссылки — родитель на случай, когда истории нет.
+  -->
+  <main class="responsive" data-cloak>
+    <section id="panel" class="screen" aria-labelledby="panel-title">
+      <header class="fixed screen-bar">
+        <nav>
+          <h1 id="panel-title" class="screen-title max" data-t="panel.title"></h1>
+        </nav>
+      </header>
+
+      <div id="panel-tools" class="row" data-show="panel.hasTools">
+        <label class="field prefix border max">
+          <i><svg viewBox="0 0 24 24"><use href="#i-search"></use></svg></i>
+          <span class="visually-hidden" data-t="panel.search"></span>
+          <input type="search" name="query" autocomplete="off" data-action="input:setQuery">
+        </label>
+        <details class="filter">
+          <summary class="button circle transparent">
+            <i><svg viewBox="0 0 24 24"><use href="#i-filter"></use></svg></i>
+            <span class="visually-hidden" data-t="panel.filter"></span>
+          </summary>
+          <menu class="left no-wrap">
+            <li><label class="radio"><input type="radio" name="filter" value="all" checked data-action="change:setFilter" data-arg-filter="all"><span data-t="panel.filter.all"></span></label></li>
+            <li><label class="radio"><input type="radio" name="filter" value="due" data-action="change:setFilter" data-arg-filter="due"><span data-t="panel.filter.due"></span></label></li>
+            <li><label class="radio"><input type="radio" name="filter" value="debt" data-action="change:setFilter" data-arg-filter="debt"><span data-t="panel.filter.debt"></span></label></li>
+          </menu>
+        </details>
+      </div>
+
+      <!-- Оплаты без чека — из журнала (src/shell/panel.ts): все, не только сегодняшние; ключ строки — id оплаты. -->
+      <details class="checks" data-show="panel.checks.isShown">
+        <summary class="row">
+          <i><svg viewBox="0 0 24 24"><use href="#i-receipt"></use></svg></i>
+          <span data-t="panel.checks.title"></span>
+          <span class="badge none" data-field="panel.checks.count"></span>
+          <span class="max"></span>
+          <i><svg viewBox="0 0 24 24"><use href="#i-chevron"></use></svg></i>
+        </summary>
+        <ul class="list" data-list="panel.checks.rows">
+          <template data-key="key">
+            <li>
+              <span class="max">
+                <b data-field="alias"></b>
+                <span class="small-text" data-field="paidAt"></span>
+              </span>
+              <span data-field="sum"></span>
+              <button type="button" class="circle transparent" data-action="markReceipt">
+                <i><svg viewBox="0 0 24 24"><use href="#i-receipt"></use></svg></i>
+                <span class="visually-hidden" data-t="action.check"></span>
+              </button>
+            </li>
+          </template>
+        </ul>
+        <p><button type="button" class="border" data-action="markAllReceipts" data-t="panel.checks.all"></button></p>
+      </details>
+
+      <h2 id="panel-list-title" class="visually-hidden" data-t="panel.list"></h2>
+      <!-- Строки — из журнала (src/shell/panel.ts): по строке на клиента, ключ — id клиента. -->
+      <ul class="list" aria-labelledby="panel-list-title" data-list="panel.rows">
+        <template data-key="key">
+          <li>
+            <a class="max" href="#client" data-action="openClient">
+              <span class="row tiny-space">
+                <b data-field="alias"></b>
+                <span class="chip small error" data-show="isUncharged"><i><svg viewBox="0 0 24 24"><use href="#i-alert"></use></svg></i><span data-t="panel.badge.debt"></span><span data-field="debt"></span></span>
+                <span class="chip small error" data-show="isOverdue"><i><svg viewBox="0 0 24 24"><use href="#i-alert"></use></svg></i><span data-t="panel.badge.debt"></span><span data-field="debt"></span></span>
+                <span class="chip small warning" data-show="isDebt"><i><svg viewBox="0 0 24 24"><use href="#i-hourglass"></use></svg></i><span data-t="panel.badge.debt"></span><span data-field="debt"></span></span>
+                <span class="chip small info" data-show="isEnded"><i><svg viewBox="0 0 24 24"><use href="#i-x"></use></svg></i><span data-t="panel.badge.ended"></span></span>
+                <span class="chip small warning" data-show="isLow"><i><svg viewBox="0 0 24 24"><use href="#i-dumbbell"></use></svg></i><span data-t="panel.badge.low"></span><span data-field="remaining"></span></span>
+                <span class="chip small ok" data-show="isOk"><i><svg viewBox="0 0 24 24"><use href="#i-dumbbell"></use></svg></i><span data-t="panel.badge.held"></span><span data-field="attended"></span><span data-t="panel.badge.of"></span><span data-field="purchased"></span></span>
+              </span>
+              <span class="small-text"><span class="awaiting" data-show="isAwaiting" data-t="panel.row.awaiting"></span> <span data-show="hasNext"><span data-hide="isAwaiting" data-t="panel.row.next"></span> <span data-field="next"></span></span><span data-hide="hasNext" data-t="panel.row.noNext"></span></span>
+            </a>
+            <button type="button" class="circle transparent row-action" data-action="markClientHeld" data-show="canHold">
+              <i><svg viewBox="0 0 24 24"><use href="#i-calendar-check"></use></svg></i>
+              <span class="visually-hidden" data-t="action.held"></span>
+            </button>
+            <button type="button" class="circle row-action held" data-action="unmarkClientHeld" data-show="isHeld">
+              <i><svg viewBox="0 0 24 24"><use href="#i-calendar-check"></use></svg></i>
+              <span class="visually-hidden" data-t="action.unhold"></span>
+            </button>
+            <!-- Место «Оплаты» — всегда: «Состоялось» пропала или «Оплаты» нет — значки не съезжают. -->
+            <span class="row-slot">
+              <button type="button" class="circle transparent row-action" data-action="openPayment" data-show="canPay">
+                <i><svg viewBox="0 0 24 24"><use href="#i-coin"></use></svg></i>
+                <span class="visually-hidden" data-t="action.payment"></span>
+              </button>
+            </span>
+          </li>
+        </template>
+      </ul>
+      <p class="small-text" data-show="panel.isEmpty" data-t="panel.empty"></p>
+      <p class="small-text" data-show="panel.isEmptyFilter" data-t="panel.emptyFilter"></p>
+
+      <a class="button square round extra fab" href="#client-new"><i><svg viewBox="0 0 24 24"><use href="#i-user-plus"></use></svg></i><span class="visually-hidden" data-t="panel.newClient"></span></a>
+    </section>
+
+    <section id="schedule" class="screen" aria-labelledby="schedule-title">
+      <header class="fixed screen-bar">
+        <nav>
+          <h1 id="schedule-title" class="screen-title max" data-t="schedule.title"></h1>
+        </nav>
+      </header>
+
+      <div data-list="schedule.days">
+        <template data-key="key">
+          <div>
+            <h2 class="h6">
+              <span data-show="isToday" data-t="schedule.today"></span>
+              <span data-show="isTomorrow" data-t="schedule.tomorrow"></span>
+              <span data-class-small-text="isNear" data-field="date"></span>
+            </h2>
+            <p class="small-text" data-show="isEmpty" data-t="schedule.empty"></p>
+            <ul class="list" data-list="lessons">
+              <template data-key="key">
+                <li>
+                  <div class="max">
+                    <b class="large-text" data-field="time"></b> <span data-field="alias"></span>
+                  </div>
+                  <label class="switch" data-show="canSwitch"><input type="checkbox" data-value="isHeld" data-action="change:setLessonHeld" data-t-aria-label="action.held"><span></span></label>
+                </li>
+              </template>
+            </ul>
+          </div>
+        </template>
+      </div>
+
+      <button type="button" class="square round extra fab" data-action="newLesson"><i><svg viewBox="0 0 24 24"><use href="#i-calendar-plus"></use></svg></i><span class="visually-hidden" data-t="schedule.newLesson"></span></button>
+    </section>
+
+    <!-- Карточка клиента: src/shell/client_card.ts. Открывается строкой панели с её клиентом. -->
+    <section id="client" class="screen" data-nav="panel" aria-labelledby="client-title">
+      <header class="fixed screen-bar">
+        <nav>
+          <a class="button circle transparent" href="#panel" data-action="back"><i><svg viewBox="0 0 24 24"><use href="#i-arrow-left"></use></svg></i><span class="visually-hidden" data-t="nav.back"></span></a>
+          <h1 id="client-title" class="screen-title max" data-field="client.alias"></h1>
+        </nav>
+      </header>
+
+      <section aria-labelledby="client-summary-title">
+        <h2 id="client-summary-title" class="visually-hidden" data-t="client.summary"></h2>
+        <p class="row tiny-space">
+          <span class="chip small error" data-show="client.isUncharged"><i><svg viewBox="0 0 24 24"><use href="#i-alert"></use></svg></i><span data-t="panel.badge.debt"></span><span data-field="client.debt"></span></span>
+          <span class="chip small error" data-show="client.isOverdue"><i><svg viewBox="0 0 24 24"><use href="#i-alert"></use></svg></i><span data-t="panel.badge.debt"></span><span data-field="client.debt"></span><span data-show="client.hasDebtMoney" data-t="client.debtSep"></span><span data-show="client.hasDebtMoney" data-field="client.debtMoney"></span></span>
+          <span class="chip small warning" data-show="client.isDebt"><i><svg viewBox="0 0 24 24"><use href="#i-hourglass"></use></svg></i><span data-t="panel.badge.debt"></span><span data-field="client.debt"></span><span data-show="client.hasDebtMoney" data-t="client.debtSep"></span><span data-show="client.hasDebtMoney" data-field="client.debtMoney"></span></span>
+          <span class="chip small info" data-show="client.isEnded"><i><svg viewBox="0 0 24 24"><use href="#i-x"></use></svg></i><span data-t="panel.badge.ended"></span></span>
+          <span class="chip small warning" data-show="client.isLow"><i><svg viewBox="0 0 24 24"><use href="#i-dumbbell"></use></svg></i><span data-t="panel.badge.low"></span><span data-field="client.remaining"></span></span>
+          <span class="chip small ok" data-show="client.isOk"><i><svg viewBox="0 0 24 24"><use href="#i-dumbbell"></use></svg></i><span data-t="panel.badge.held"></span><span data-field="client.attended"></span><span data-t="panel.badge.of"></span><span data-field="client.purchased"></span></span>
+          <span class="chip small info" data-show="client.isAwaiting"><i><svg viewBox="0 0 24 24"><use href="#i-coin"></use></svg></i><span data-t="panel.row.awaiting"></span><span data-t="client.debtSep"></span><span data-field="client.awaiting"></span></span>
+        </p>
+        <p class="small-text" data-show="client.hasNext"><span data-t="panel.row.next"></span> <span data-field="client.next"></span></p>
+        <p class="small-text" data-show="client.isOffer" data-t="client.offer"></p>
+      </section>
+
+      <!-- Действия — список Material 3: значок, как в строке панели, и слово. -->
+      <h2 id="client-actions-title" class="visually-hidden" data-t="client.actions"></h2>
+      <ul class="list card-actions" aria-labelledby="client-actions-title">
+        <li>
+          <button type="button" data-action="cardPayment">
+            <i><svg viewBox="0 0 24 24"><use href="#i-coin"></use></svg></i>
+            <span data-t="action.payment"></span>
+          </button>
+        </li>
+        <li>
+          <button type="button" data-action="cardNewLesson">
+            <i><svg viewBox="0 0 24 24"><use href="#i-calendar-plus"></use></svg></i>
+            <span data-t="action.newLesson"></span>
+          </button>
+        </li>
+      </ul>
+
+      <section aria-labelledby="client-block-title" data-show="client.hasBlocks">
+        <h2 id="client-block-title" class="h6" data-t="client.blocks"></h2>
+        <ul class="list" data-list="client.blocks">
+          <template data-key="key">
+            <li>
+              <details>
+                <summary><span class="max"><b><span data-t="client.block"></span> <span data-field="purchased"></span></b> <span class="small-text"><span data-t="client.debtSep"></span> <span data-t="client.block.left"></span> <span data-field="left"></span></span> <span class="small-text" data-show="isUnpaid"><span data-t="client.debtSep"></span> <span data-t="client.block.unpaid"></span> <span data-field="unpaid"></span></span><span class="small-text" data-hide="isUnpaid"><span data-t="client.debtSep"></span> <span data-t="client.block.received"></span> <span data-field="received"></span></span></span></summary>
+                <dl class="grid padding">
+                  <div class="s4"><dt class="small-text" data-t="client.purchased"></dt> <dd><b data-field="purchased"></b></dd></div>
+                  <div class="s4"><dt class="small-text" data-t="client.attended"></dt> <dd><b data-field="attended"></b></dd></div>
+                  <div class="s4"><dt class="small-text" data-t="client.left"></dt> <dd><b data-field="left"></b></dd></div>
+                  <div class="s4"><dt class="small-text" data-t="client.paid"></dt> <dd><b data-field="paid"></b></dd></div>
+                  <div class="s4"><dt class="small-text" data-t="client.received"></dt> <dd><b data-field="received"></b></dd></div>
+                  <div class="s4"><dt class="small-text" data-t="client.price"></dt> <dd><b data-field="price"></b></dd></div>
+                </dl>
+                <p class="right-align" data-show="canRemove"><button type="button" class="border small" data-action="removeBlock" data-confirm="client.block.remove.confirm"><span data-t="client.block.remove"></span></button></p>
+              </details>
+            </li>
+          </template>
+        </ul>
+      </section>
+
+      <section aria-labelledby="client-next-title" data-show="client.hasLessons">
+        <h2 id="client-next-title" class="h6" data-t="client.nextLessons"></h2>
+        <ul class="list" data-list="client.lessons">
+          <template data-key="key">
+            <li>
+              <div class="max"><b data-field="at"></b></div>
+              <label class="switch" data-show="canSwitch"><input type="checkbox" data-value="isHeld" data-action="change:setCardLessonHeld" data-t-aria-label="action.held"><span></span></label>
+            </li>
+          </template>
+        </ul>
+      </section>
+
+      <section aria-labelledby="client-notes-title" data-show="client.hasNotes">
+        <h2 id="client-notes-title" class="h6" data-t="client.notes"></h2>
+        <p class="notes" data-action="toggleNotes" data-class-open="client.notesOpen" data-field="client.notes"></p>
+      </section>
+
+      <!-- История пока — только занятия: все начавшиеся, с отметкой и без; отметку можно поставить и снять. -->
+      <section aria-labelledby="client-history-title" data-show="client.hasHistory">
+        <h2 id="client-history-title" class="h6" data-t="client.history"></h2>
+        <ul class="list" data-list="client.history">
+          <template data-key="key">
+            <li>
+              <div class="max"><span data-field="at"></span></div>
+              <label class="switch"><input type="checkbox" data-value="isHeld" data-action="change:setCardLessonHeld" data-t-aria-label="action.held"><span></span></label>
+            </li>
+          </template>
+        </ul>
+        <button type="button" class="transparent small" data-action="showAllHistory" data-show="client.hasMoreHistory"><span data-t="client.history.all"></span> (<span data-field="client.historyTotal"></span>)</button>
+      </section>
+
+      <!-- Оплаты: ошибочную отменяют здесь, с вопросом (#void-payment); правки суммы нет — отмена и новая запись. -->
+      <section aria-labelledby="client-payments-title" data-show="client.hasPayments">
+        <h2 id="client-payments-title" class="h6" data-t="client.payments"></h2>
+        <ul class="list" data-list="client.payments">
+          <template data-key="key">
+            <li>
+              <details>
+                <summary><span class="max"><b data-field="total"></b> <span class="small-text"><span data-t="client.debtSep"></span> <span data-field="at"></span></span></span></summary>
+                <dl class="grid padding">
+                  <div class="s6"><dt class="small-text" data-t="client.payment.lessons"></dt> <dd><b data-field="lessons"></b></dd></div>
+                  <div class="s6" data-show="hasReceipt"><dt class="small-text" data-t="client.payment.receipt"></dt> <dd><b data-t="client.payment.receipt.issued"></b></dd></div>
+                  <div class="s6" data-show="isReceiptPending"><dt class="small-text" data-t="client.payment.receipt"></dt> <dd><b data-t="client.payment.receipt.pending"></b></dd></div>
+                </dl>
+                <p class="right-align"><button type="button" class="border small" data-action="askVoidPayment"><span data-t="client.payment.void"></span></button></p>
+              </details>
+            </li>
+          </template>
+        </ul>
+        <button type="button" class="transparent small" data-action="showAllPayments" data-show="client.hasMorePayments"><span data-t="client.history.all"></span> (<span data-field="client.paymentsTotal"></span>)</button>
+      </section>
+
+      <section aria-labelledby="client-blocks-past-title" data-show="client.hasPastBlocks">
+        <h2 id="client-blocks-past-title" class="visually-hidden" data-t="client.blocksPast"></h2>
+        <details data-attr-open="client.pastOpen" data-action="toggle:togglePast">
+          <summary class="h6"><span data-t="client.blocksPast"></span> (<span data-field="client.pastCount"></span>)</summary>
+          <ul class="list" data-list="client.pastBlocks">
+          <template data-key="key">
+            <li>
+              <details>
+                <summary><span class="max"><b><span data-t="client.block"></span> <span data-field="purchased"></span></b> <span class="small-text"><span data-t="client.bought"></span> <span data-field="purchasedOn"></span></span></span></summary>
+                <dl class="grid padding">
+                  <div class="s4"><dt class="small-text" data-t="client.purchased"></dt> <dd><b data-field="purchased"></b></dd></div>
+                  <div class="s4"><dt class="small-text" data-t="client.attended"></dt> <dd><b data-field="attended"></b></dd></div>
+                  <div class="s4"><dt class="small-text" data-t="client.left"></dt> <dd><b data-field="left"></b></dd></div>
+                  <div class="s4"><dt class="small-text" data-t="client.paid"></dt> <dd><b data-field="paid"></b></dd></div>
+                  <div class="s4"><dt class="small-text" data-t="client.received"></dt> <dd><b data-field="received"></b></dd></div>
+                  <div class="s4"><dt class="small-text" data-t="client.price"></dt> <dd><b data-field="price"></b></dd></div>
+                </dl>
+              </details>
+            </li>
+          </template>
+          </ul>
+        </details>
+      </section>
+    </section>
+
+    <!-- Оплата: src/shell/payment.ts. Открывается с клиентом — из строки панели (и из карточки);
+         долг и новые занятия — одна оплата, дата — сегодняшняя. -->
+    <section id="payment" class="screen full-dialog" aria-labelledby="payment-title">
+      <header class="fixed screen-bar">
+        <nav>
+          <a class="button circle transparent" href="#panel" data-action="back"><i><svg viewBox="0 0 24 24"><use href="#i-close"></use></svg></i><span class="visually-hidden" data-t="nav.close"></span></a>
+          <h1 id="payment-title" class="screen-title max"><span data-t="payment.title"></span> <span class="step" data-field="payment.alias"></span></h1>
+          <button type="submit" form="payment-form" class="circle" data-attr-disabled="payment.cannotSave"><i><svg viewBox="0 0 24 24"><use href="#i-check"></use></svg></i><span class="visually-hidden" data-t="payment.save"></span></button>
+        </nav>
+      </header>
+
+      <form id="payment-form" data-submit="savePayment" data-action="input:paymentTotal">
+        <div data-show="payment.hasDebt">
+          <p><label class="checkbox"><input type="checkbox" name="debt" data-value="payment.isDebt"><span data-t="payment.debt"></span></label></p>
+          <div class="grid" data-show="payment.isDebtOpen">
+            <div class="field label border s6">
+              <input id="payment-debt-amount" type="text" inputmode="decimal" name="debtAmount" autocomplete="off" placeholder=" " data-value="payment.debtAmount">
+              <label for="payment-debt-amount" data-t="payment.amount"></label>
+            </div>
+            <div class="field label border s6">
+              <input id="payment-debt-lessons" type="text" inputmode="numeric" name="debtLessons" autocomplete="off" placeholder=" " data-value="payment.debtLessons">
+              <label for="payment-debt-lessons" data-t="payment.lessons"></label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Галочка — только когда есть из чего выбирать: без долга новые занятия — единственная часть. -->
+        <p data-show="payment.hasDebt"><label class="checkbox"><input type="checkbox" name="fresh" data-value="payment.isFresh"><span data-t="payment.fresh"></span></label></p>
+        <h2 class="h6" data-hide="payment.hasDebt" data-t="payment.fresh"></h2>
+        <p class="small-text" data-show="payment.hasUncharged"><span data-t="payment.uncharged"></span> <span data-field="payment.uncharged"></span></p>
+        <div data-show="payment.isFreshOpen">
+          <div class="row">
+            <button type="button" class="chip" data-action="setPaymentCount" data-arg-count="1" data-t="payment.quick.one"></button>
+            <button type="button" class="chip" data-action="setPaymentCount" data-arg-count="5" data-t="payment.quick.five"></button>
+            <button type="button" class="chip" data-action="setPaymentCount" data-arg-count="10" data-t="payment.quick.ten"></button>
+          </div>
+          <div class="grid">
+            <div class="field label border s6">
+              <input id="payment-count" type="text" inputmode="numeric" name="count" autocomplete="off" placeholder=" " data-value="payment.count">
+              <label for="payment-count" data-t="payment.count"></label>
+            </div>
+            <div class="field label border s6">
+              <input id="payment-price" type="text" inputmode="decimal" name="price" autocomplete="off" placeholder=" " data-value="payment.price">
+              <label for="payment-price" data-t="payment.price"></label>
+            </div>
+          </div>
+          <p><label class="checkbox"><input type="checkbox" name="later"><span data-t="payment.later"></span></label></p>
+          <p class="small-text" data-show="payment.hasPerLesson"><span data-t="payment.perLesson.about"></span> <span data-field="payment.perLesson"></span> <span data-t="payment.perLesson.unit"></span></p>
+        </div>
+
+        <p><label class="checkbox"><input type="checkbox" name="receipt"><span data-t="payment.receipt"></span></label></p>
+        <p class="large-text"><span data-t="payment.total"></span> <b data-field="payment.total"></b></p>
+      </form>
+    </section>
+
+    <section id="series" class="screen full-dialog" aria-labelledby="series-title">
+      <header class="fixed screen-bar">
+        <nav>
+          <a class="button circle transparent" href="#client" data-action="back"><i><svg viewBox="0 0 24 24"><use href="#i-close"></use></svg></i><span class="visually-hidden" data-t="nav.close"></span></a>
+          <h1 id="series-title" class="screen-title max"><span data-t="series.title"></span> <span class="step"><span data-t="step.series1"></span></span></h1>
+          <a class="button circle" href="#series-when"><i><svg viewBox="0 0 24 24"><use href="#i-arrow-right"></use></svg></i><span class="visually-hidden" data-t="nav.next"></span></a>
+        </nav>
+      </header>
+
+      <form data-submit="saveSeries">
+        <div class="field label suffix border">
+          <select id="series-field-client" name="client">
+            <option value="" data-t="series.pick"></option>
+          </select>
+          <label for="series-field-client" data-t="series.client"></label>
+          <i><svg viewBox="0 0 24 24"><use href="#i-chevron"></use></svg></i>
+        </div>
+        <div class="field label suffix border">
+          <select id="series-field-service" name="service">
+            <option>Персональная тренировка</option>
+            <option>Онлайн-тренировка</option>
+          </select>
+          <label for="series-field-service" data-t="series.service"></label>
+          <i><svg viewBox="0 0 24 24"><use href="#i-chevron"></use></svg></i>
+        </div>
+        <div class="field label suffix border">
+          <select id="series-field-place" name="place">
+            <option data-t="series.place.gym"></option>
+            <option data-t="series.place.online"></option>
+            <option data-t="series.place.home"></option>
+          </select>
+          <label for="series-field-place" data-t="series.place"></label>
+          <i><svg viewBox="0 0 24 24"><use href="#i-chevron"></use></svg></i>
+        </div>
+      </form>
+    </section>
+
+    <section id="series-when" class="screen full-dialog" aria-labelledby="series-when-title">
+      <header class="fixed screen-bar">
+        <nav>
+          <a class="button circle transparent" href="#series" data-action="back"><i><svg viewBox="0 0 24 24"><use href="#i-arrow-left"></use></svg></i><span class="visually-hidden" data-t="nav.back"></span></a>
+          <h1 id="series-when-title" class="screen-title max"><span data-t="series.title"></span> <span class="step"><span data-t="step.series2"></span></span></h1>
+          <a class="button circle" href="#series-period"><i><svg viewBox="0 0 24 24"><use href="#i-arrow-right"></use></svg></i><span class="visually-hidden" data-t="nav.next"></span></a>
+        </nav>
+      </header>
+
+      <form data-submit="saveSeries">
+        <h2 id="series-days-title" class="h6" data-t="series.days"></h2>
+        <ul class="list" aria-labelledby="series-days-title">
+          <li>
+            <label class="checkbox"><input type="checkbox" name="mon" checked><span data-t="weekday.mon"></span></label>
+            <span class="max"></span>
+            <div class="field border small"><input type="time" name="mon-time" value="09:00" data-t-aria-label="series.time"></div>
+          </li>
+          <li>
+            <label class="checkbox"><input type="checkbox" name="tue"><span data-t="weekday.tue"></span></label>
+            <span class="max"></span>
+            <div class="field border small"><input type="time" name="tue-time" value="09:00" data-t-aria-label="series.time"></div>
+          </li>
+          <li>
+            <label class="checkbox"><input type="checkbox" name="wed" checked><span data-t="weekday.wed"></span></label>
+            <span class="max"></span>
+            <div class="field border small"><input type="time" name="wed-time" value="09:00" data-t-aria-label="series.time"></div>
+          </li>
+          <li>
+            <label class="checkbox"><input type="checkbox" name="thu"><span data-t="weekday.thu"></span></label>
+            <span class="max"></span>
+            <div class="field border small"><input type="time" name="thu-time" value="09:00" data-t-aria-label="series.time"></div>
+          </li>
+          <li>
+            <label class="checkbox"><input type="checkbox" name="fri" checked><span data-t="weekday.fri"></span></label>
+            <span class="max"></span>
+            <div class="field border small"><input type="time" name="fri-time" value="09:00" data-t-aria-label="series.time"></div>
+          </li>
+          <li>
+            <label class="checkbox"><input type="checkbox" name="sat"><span data-t="weekday.sat"></span></label>
+            <span class="max"></span>
+            <div class="field border small"><input type="time" name="sat-time" value="10:00" data-t-aria-label="series.time"></div>
+          </li>
+          <li>
+            <label class="checkbox"><input type="checkbox" name="sun"><span data-t="weekday.sun"></span></label>
+            <span class="max"></span>
+            <div class="field border small"><input type="time" name="sun-time" value="10:00" data-t-aria-label="series.time"></div>
+          </li>
+        </ul>
+        <article class="border tertiary-border"><p data-t="series.collision"></p></article>
+        <div class="field label border">
+          <input id="series-field-duration" type="number" inputmode="numeric" min="15" step="5" name="duration" value="60" placeholder=" ">
+          <label for="series-field-duration" data-t="series.duration"></label>
+        </div>
+      </form>
+    </section>
+
+    <section id="series-period" class="screen full-dialog" aria-labelledby="series-period-title">
+      <header class="fixed screen-bar">
+        <nav>
+          <a class="button circle transparent" href="#series-when" data-action="back"><i><svg viewBox="0 0 24 24"><use href="#i-arrow-left"></use></svg></i><span class="visually-hidden" data-t="nav.back"></span></a>
+          <h1 id="series-period-title" class="screen-title max"><span data-t="series.title"></span> <span class="step"><span data-t="step.series3"></span></span></h1>
+          <button type="submit" form="series-period-form" class="circle"><i><svg viewBox="0 0 24 24"><use href="#i-check"></use></svg></i><span class="visually-hidden" data-t="series.submit"></span></button>
+        </nav>
+      </header>
+
+      <form id="series-period-form" data-submit="saveSeries">
+        <div class="field label suffix border">
+          <select id="series-field-period" name="period">
+            <option data-t="series.period.month"></option>
+            <option data-t="series.period.until"></option>
+            <option data-t="series.period.none"></option>
+          </select>
+          <label for="series-field-period" data-t="series.period"></label>
+          <i><svg viewBox="0 0 24 24"><use href="#i-chevron"></use></svg></i>
+        </div>
+        <div class="field label border">
+          <input id="series-field-until" type="date" name="until" value="2026-12-31" placeholder=" ">
+          <label for="series-field-until" data-t="series.until"></label>
+        </div>
+        <div class="row">
+          <span id="series-holidays-label" class="max" data-t="series.holidays"></span>
+          <label class="switch"><input type="checkbox" name="holidays" aria-labelledby="series-holidays-label"><span></span></label>
+        </div>
+
+        <article class="border" aria-labelledby="series-preview-title">
+          <h2 id="series-preview-title" class="h6" data-t="series.preview"></h2>
+          <p>пн, ср, пт в 9:00, с 16 декабря до конца месяца — 6 занятий</p>
+        </article>
+      </form>
+    </section>
+
+    <!-- Пустая база (009, «Пустая база»): свой клиент или выдуманные клиенты примера в ту же базу (src/shell/base.ts, src/main.ts). -->
+    <section id="start" class="screen" aria-labelledby="start-title">
+      <header class="fixed screen-bar">
+        <nav>
+          <h1 id="start-title" class="screen-title max" data-t="app.name"></h1>
+        </nav>
+      </header>
+
+      <p data-t="start.hint"></p>
+      <div class="start-choices">
+        <button type="button" data-action="openScreen" data-arg-screen="client-new">
+          <i><svg viewBox="0 0 24 24"><use href="#i-user-plus"></use></svg></i>
+          <span data-t="start.addClient"></span>
+        </button>
+        <button type="button" class="border" data-action="showExample">
+          <i><svg viewBox="0 0 24 24"><use href="#i-users"></use></svg></i>
+          <span data-t="start.example"></span>
+        </button>
+      </div>
+    </section>
+
+    <section id="settings" class="screen" aria-labelledby="settings-title">
+      <header class="fixed screen-bar">
+        <nav>
+          <h1 id="settings-title" class="screen-title max" data-t="settings.title"></h1>
+        </nav>
+      </header>
+
+      <fieldset>
+        <legend data-t="settings.theme"></legend>
+        <label class="radio"><input type="radio" name="theme" value="device" checked data-action="change:setTheme" data-arg-theme="device"><span data-t="settings.theme.device"></span></label>
+        <label class="radio"><input type="radio" name="theme" value="light" data-action="change:setTheme" data-arg-theme="light"><span data-t="settings.theme.light"></span></label>
+        <label class="radio"><input type="radio" name="theme" value="dark" data-action="change:setTheme" data-arg-theme="dark"><span data-t="settings.theme.dark"></span></label>
+      </fieldset>
+
+      <fieldset>
+        <legend data-t="settings.color"></legend>
+        <label class="radio"><input type="radio" name="color" value="purple" checked data-action="change:setColor" data-arg-color="purple"><span data-t="settings.color.purple"></span></label>
+        <label class="radio"><input type="radio" name="color" value="green" data-action="change:setColor" data-arg-color="green"><span data-t="settings.color.green"></span></label>
+        <label class="radio"><input type="radio" name="color" value="orange" data-action="change:setColor" data-arg-color="orange"><span data-t="settings.color.orange"></span></label>
+      </fieldset>
+
+      <fieldset>
+        <legend data-t="settings.size"></legend>
+        <label class="radio"><input type="radio" name="size" value="large" checked data-action="change:setSize" data-arg-size="large"><span data-t="settings.size.large"></span></label>
+        <label class="radio"><input type="radio" name="size" value="medium" data-action="change:setSize" data-arg-size="medium"><span data-t="settings.size.medium"></span></label>
+        <label class="radio"><input type="radio" name="size" value="small" data-action="change:setSize" data-arg-size="small"><span data-t="settings.size.small"></span></label>
+      </fieldset>
+
+      <fieldset>
+        <legend data-t="settings.density"></legend>
+        <label class="radio"><input type="radio" name="density" value="normal" checked data-action="change:setDensity" data-arg-density="normal"><span data-t="settings.density.normal"></span></label>
+        <label class="radio"><input type="radio" name="density" value="compact" data-action="change:setDensity" data-arg-density="compact"><span data-t="settings.density.compact"></span></label>
+      </fieldset>
+
+      <!-- Данные: защита от вытеснения (005, «Сохранность и persist()») и стирание всей базы с вопросом (009, «Настройки → Данные»). -->
+      <fieldset>
+        <legend data-t="settings.data"></legend>
+        <p class="small-text" data-show="settings.isPersisted" data-t="settings.persisted"></p>
+        <p class="small-text" data-show="settings.isNotPersisted" data-t="settings.notPersisted"></p>
+        <p class="small-text" data-show="settings.isPersistUnknown" data-t="settings.persistUnknown"></p>
+        <p class="small-text" data-show="settings.isInApp" data-t="settings.inApp"></p>
+        <button type="button" class="border" data-action="eraseData" data-confirm="settings.erase.confirm">
+          <i><svg viewBox="0 0 24 24"><use href="#i-trash"></use></svg></i>
+          <span data-t="settings.erase"></span>
+        </button>
+      </fieldset>
+    </section>
+
+    <section id="client-new" class="screen full-dialog" data-nav="panel" aria-labelledby="client-new-title">
+      <header class="fixed screen-bar">
+        <nav>
+          <a class="button circle transparent" href="#panel" data-action="back"><i><svg viewBox="0 0 24 24"><use href="#i-close"></use></svg></i><span class="visually-hidden" data-t="nav.close"></span></a>
+          <h1 id="client-new-title" class="screen-title max" data-t="clientNew.title"></h1>
+          <button type="submit" form="client-new-form" class="circle"><i><svg viewBox="0 0 24 24"><use href="#i-check"></use></svg></i><span class="visually-hidden" data-t="clientNew.save"></span></button>
+        </nav>
+      </header>
+
+      <form id="client-new-form" data-submit="saveClient">
+        <div class="field label border">
+          <input id="client-new-alias" type="text" name="alias" autocomplete="off" placeholder=" " data-action="input:countAlias">
+          <label for="client-new-alias" data-t="clientNew.alias"></label>
+          <output data-show="clientNew.alias.isShown" data-class-error-text="clientNew.alias.isOver"><span data-field="clientNew.alias.used"></span> / <span data-field="clientNew.alias.max"></span></output>
+        </div>
+
+        <div class="field label border">
+          <textarea id="client-new-notes" name="notes" placeholder=" " data-action="input:countNotes"></textarea>
+          <label for="client-new-notes" data-t="clientNew.notes"></label>
+          <output data-show="clientNew.notes.isShown" data-class-error-text="clientNew.notes.isOver"><span data-field="clientNew.notes.used"></span> / <span data-field="clientNew.notes.max"></span></output>
+        </div>
+      </form>
+    </section>
+
+    <!-- Новое занятие: src/shell/lesson_new.ts. -->
+    <section id="lesson-new" class="screen full-dialog" data-nav="schedule" aria-labelledby="lesson-new-title">
+      <header class="fixed screen-bar">
+        <nav>
+          <a class="button circle transparent" href="#schedule" data-action="back"><i><svg viewBox="0 0 24 24"><use href="#i-close"></use></svg></i><span class="visually-hidden" data-t="nav.close"></span></a>
+          <h1 id="lesson-new-title" class="screen-title max" data-t="lessonNew.title"></h1>
+          <button type="submit" form="lesson-new-form" class="circle"><i><svg viewBox="0 0 24 24"><use href="#i-check"></use></svg></i><span class="visually-hidden" data-t="lessonNew.save"></span></button>
+        </nav>
+      </header>
+
+      <form id="lesson-new-form" data-submit="saveLesson">
+        <div class="field label suffix border">
+          <select id="lesson-new-client" name="client">
+            <option value="" data-t="lessonNew.pick"></option>
+            <optgroup label="" data-t-label="lessonNew.group.recent" data-show="lessonNew.hasRecent" data-list="lessonNew.recentClients">
+              <template data-key="key"><option data-attr-value="key" data-attr-selected="isPicked" data-field="alias"></option></template>
+            </optgroup>
+            <optgroup label="" data-t-label="lessonNew.group.rest" data-show="lessonNew.hasRest" data-list="lessonNew.restClients">
+              <template data-key="key"><option data-attr-value="key" data-attr-selected="isPicked" data-field="alias"></option></template>
+            </optgroup>
+          </select>
+          <label for="lesson-new-client" data-t="lessonNew.client"></label>
+          <i><svg viewBox="0 0 24 24"><use href="#i-chevron"></use></svg></i>
+        </div>
+        <p class="small-text" data-show="lessonNew.isWithoutClients" data-t="lessonNew.noClients"></p>
+        <div class="grid">
+          <div class="field label border s7">
+            <input id="lesson-new-date" type="date" name="date" placeholder=" " data-value="lessonNew.date" data-action="input:checkLessonTime">
+            <label for="lesson-new-date" data-t="lessonNew.date"></label>
+          </div>
+          <div class="field label border s5">
+            <input id="lesson-new-time" type="time" name="time" placeholder=" " data-value="lessonNew.time" data-action="input:checkLessonTime">
+            <label for="lesson-new-time" data-t="lessonNew.time"></label>
+          </div>
+        </div>
+        <p class="clash" role="status" data-show="lessonNew.isClash"><i><svg viewBox="0 0 24 24"><use href="#i-alert"></use></svg></i><span data-t="lessonNew.clash"></span></p>
+        <div class="field label border">
+          <input id="lesson-new-duration" type="text" inputmode="numeric" enterkeyhint="done" autocomplete="off" name="duration" placeholder=" " data-value="lessonNew.duration" data-action="input:checkLessonTime">
+          <label for="lesson-new-duration" data-t="lessonNew.duration"></label>
+        </div>
+        <div class="row">
+          <span id="lesson-new-held-label" class="max" data-t="action.held"></span>
+          <label class="switch"><input type="checkbox" name="held" aria-labelledby="lesson-new-held-label" data-attr-disabled="lessonNew.cannotHold"><span></span></label>
+        </div>
+        <p class="small-text" data-show="lessonNew.cannotHold" data-t="lessonNew.heldLater"></p>
+      </form>
+    </section>
+  </main>
+
+  <!-- Второе окно (005, «Миграции и несколько окон»): пока другое окно держит приложение, вместо экранов — это (src/main.ts). -->
+  <section id="other-window" class="other-window" aria-labelledby="other-window-title" hidden>
+    <h1 id="other-window-title" class="h5" data-t="otherWindow.title"></h1>
+    <p data-t="otherWindow.text"></p>
+  </section>
+
+  <!-- Вопрос перед действием (data-confirm, src/bind/): «Убрать блок» в карточке клиента, «Стереть все данные» в настройках. -->
+  <dialog id="confirm" data-confirm-dialog>
+    <form method="dialog">
+      <p data-confirm-text></p>
+      <div class="right-align">
+        <button value="cancel" class="border" data-t="confirm.no"></button>
+        <button value="ok" data-t="confirm.yes"></button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Вопрос «Отменить оплату»: называет клиента и сумму, поэтому свой, а не общий #confirm. -->
+  <dialog id="void-payment" aria-labelledby="void-payment-title">
+    <form method="dialog">
+      <h2 id="void-payment-title" class="h6" data-t="client.payment.void.ask"></h2>
+      <p><b data-field="client.alias"></b> <span data-t="client.debtSep"></span> <b data-field="client.asked.total"></b> <span data-t="client.debtSep"></span> <span data-field="client.asked.at"></span></p>
+      <p data-show="client.asked.hasReceipt" data-t="client.payment.void.receipt"></p>
+      <div class="right-align">
+        <button value="cancel" class="border" data-t="confirm.no"></button>
+        <button value="ok" data-action="voidPayment" data-t="confirm.yes"></button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Сообщение снизу (src/shell/notice.ts): «Состоялось» выключили — в расписании или в карточке. -->
+  <div id="unmarked" class="snackbar" role="status" data-t="notice.unmarked"></div>
+  <!-- Оплату отменили или блок убрали в карточке: что стало с долгом. -->
+  <div id="payment-voided" class="snackbar" role="status"><span><span data-t="notice.paymentVoided"></span> <span data-show="client.hasDebt"><span data-t="client.now.debt"></span> <span data-field="client.debt"></span><span data-show="client.hasDebtMoney"> <span data-t="client.debtSep"></span> <span data-field="client.debtMoney"></span></span></span><span data-show="client.isAwaiting"><span data-t="client.now.awaiting"></span> <span data-field="client.awaiting"></span></span><span data-show="client.isSettled" data-t="client.now.settled"></span></span></div>
+  <div id="block-removed" class="snackbar" role="status"><span><span data-t="notice.blockRemoved"></span> <span data-show="client.hasDebt"><span data-t="client.now.debt"></span> <span data-field="client.debt"></span><span data-show="client.hasDebtMoney"> <span data-t="client.debtSep"></span> <span data-field="client.debtMoney"></span></span></span><span data-show="client.isAwaiting"><span data-t="client.now.awaiting"></span> <span data-field="client.awaiting"></span></span><span data-show="client.isSettled" data-t="client.now.settled"></span></span></div>
+
+  <nav id="main-bar" class="bottom main-bar" aria-labelledby="main-bar-title" data-cloak>
+    <span id="main-bar-title" class="visually-hidden" data-t="nav.main"></span>
+    <button type="button" data-action="openScreen" data-arg-screen="panel">
+      <i class="large"><svg viewBox="0 0 24 24"><use href="#i-users"></use></svg></i>
+      <span class="visually-hidden" data-t="nav.panel"></span>
+    </button>
+    <button type="button" data-action="openScreen" data-arg-screen="schedule">
+      <i class="large"><svg viewBox="0 0 24 24"><use href="#i-calendar"></use></svg></i>
+      <span class="visually-hidden" data-t="nav.schedule"></span>
+    </button>
+    <button type="button" data-action="openScreen" data-arg-screen="settings">
+      <i class="large"><svg viewBox="0 0 24 24"><use href="#i-gear"></use></svg></i>
+      <span class="visually-hidden" data-t="nav.settings"></span>
+    </button>
+  </nav>
+</body>
+</html>
