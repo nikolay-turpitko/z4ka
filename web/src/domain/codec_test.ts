@@ -240,7 +240,7 @@ Deno.test("readEventType accepts the seven event kinds of the journal", () => {
 });
 
 Deno.test("readEventType rejects kinds outside the list, case and non-strings", () => {
-  for (const type of ["lesson.no_show", "client.changed", "Client.created", "toString"]) {
+  for (const type of ["lesson.no_show", "client.archived", "Client.created", "toString"]) {
     assertEquals(readEventType(type), { ok: false, error: { kind: "unknown_type" } }, type);
   }
   assertEquals(readEventType(null), TYPE_STRING);

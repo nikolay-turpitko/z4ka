@@ -451,6 +451,15 @@ html:has(> body > main > .screen.current.full-dialog) {
   font-weight: 400;
 }
 
+/* Several badges, or a block with its money, are wider than a small phone:
+   they go on to the next line (Beer keeps a list row in one). */
+#client-summary-title + .row {
+  flex-wrap: wrap;
+}
+#client .list > li > details > summary {
+  white-space: normal;
+}
+
 /* The master's notes keep their lines, folded to two; a touch opens the
    whole text (the card's toggleNotes). */
 .notes {
@@ -478,11 +487,13 @@ html:has(> body > main > .screen.current.full-dialog) {
   transform: scale(1) translateY(100%);
 }
 
-/* The collapsed block on the panel: the chevron shows it opens. */
-.checks > summary {
+/* The collapsed blocks on the panel: the chevron shows it opens. */
+.checks > summary,
+.archive > summary {
   min-block-size: 3rem;
 }
-.checks[open] > summary svg {
+.checks[open] > summary svg,
+.archive[open] > summary > i:last-child > svg {
   rotate: 180deg;
 }
 

@@ -1,6 +1,6 @@
 // Booking: the lesson form's default start, clashes and recent clients.
 import { assertEquals } from "../testing/assert.ts";
-import { type Busy, clientsByRecency, nextFreeSlot, overlaps } from "./booking.ts";
+import { type Busy, busyLessons, clientsByRecency, nextFreeSlot, overlaps } from "./booking.ts";
 import { client, DAY, journal, ms, T0 } from "./fixture_test.ts";
 import { type ClientState, fold, type State } from "./fold.ts";
 
@@ -186,8 +186,8 @@ Deno.test("clientsByRecency: a payment change dates the client of the payment", 
 Deno.test("clientsByRecency: a client without events goes last, by id", () => {
   const s: State = {
     clients: new Map([
-      [client(2), { id: client(2), alias: "Мощный лев", notes: "" }],
-      [client(1), { id: client(1), alias: "Лань", notes: "" }],
+      [client(2), { id: client(2), alias: "Мощный лев", notes: "", status: "active" }],
+      [client(1), { id: client(1), alias: "Лань", notes: "", status: "active" }],
     ]),
     blocks: new Map(),
     lessons: new Map(),
@@ -195,4 +195,28 @@ Deno.test("clientsByRecency: a client without events goes last, by id", () => {
     recent: new Map(),
   };
   assertEquals(aliases(clientsByRecency(s)), ["Лань", "Мощный лев"]);
+});
+
+Deno.test("clientsByRecency: a client in the archive is not offered", () => {
+  const j = journal();
+  j.client(1, "Лань");
+  j.client(2, "Лев");
+  j.clientChanged(1, "archived");
+  assertEquals(aliases(clientsByRecency(fold(j.events))), ["Лев"]);
+  j.clientChanged(1, "active");
+  assertEquals(aliases(clientsByRecency(fold(j.events))), ["Лань", "Лев"]);
+});
+
+Deno.test("busyLessons: lessons to come of a client in the archive leave their time free", () => {
+  const j = journal();
+  j.client(1, "Лань");
+  j.client(2, "Лев");
+  j.lesson(1, 1, T0 + DAY);
+  j.lesson(2, 2, T0 + 2 * DAY);
+  j.lesson(3, 1, T0 - DAY);
+  j.clientChanged(1, "archived");
+  assertEquals(
+    busyLessons(fold(j.events), ms(T0)).map((l) => l.startsAt),
+    [ms(T0 + 2 * DAY), ms(T0 - DAY)],
+  );
 });

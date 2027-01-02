@@ -217,3 +217,43 @@ Deno.test("card: a block may be removed while no lesson was taken from it and no
   j.voided(sold);
   assertEquals(cardOf(j.events).blocks, []);
 });
+
+Deno.test("card: planned counts all the lessons to come, prepaid the lessons paid and not taken", () => {
+  const j = journal();
+  j.client(1, "Лань");
+  // Paid 4, taken 2: two are prepaid. A block paid less than taken adds nothing.
+  j.block(1, 1, 5, T0);
+  j.paid(1, 1, 1, 4);
+  for (let n = 1; n <= 2; n++) {
+    j.lesson(n, 1, T0 + n * DAY);
+    j.completed(n);
+  }
+  for (let n = 3; n <= 7; n++) {
+    j.lesson(n, 1, NOW + n * DAY);
+  }
+  const card = cardOf(j.events);
+  assertEquals([card.planned, card.prepaid, card.upcoming.length], [5, 2, 3]);
+  const owing = journal();
+  owing.client(1, "Лев");
+  owing.block(1, 1, 1, T0);
+  owing.lesson(1, 1, T0 + DAY);
+  owing.completed(1);
+  owing.block(2, 1, 3, T0 + DAY);
+  owing.paid(1, 1, 2, 3);
+  const both = cardOf(owing.events);
+  assertEquals([both.row.debt, both.prepaid], [1, 3], "one block does not pay for another");
+});
+
+Deno.test("card: a client in the archive keeps its card, without the lessons to come", () => {
+  const j = journal();
+  j.client(1, "Лань");
+  j.block(1, 1, 2, T0);
+  j.lesson(1, 1, T0 + DAY);
+  j.completed(1);
+  j.lesson(2, 1, NOW + DAY);
+  assertEquals(cardOf(j.events).isArchived, false);
+  j.clientChanged(1, "archived");
+  const card = cardOf(j.events);
+  assertEquals([card.isArchived, card.upcoming, card.planned, card.row.next], [true, [], 0, null]);
+  assertEquals([card.row.debt, card.blocks.length, card.history.length], [1, 1, 1]);
+});

@@ -6,7 +6,7 @@ import appCss from "../../static/app.css" with { type: "text" };
 import beerCss from "../../static/vendor/beercss/beer.min.css" with { type: "text" };
 import { connect } from "../bind/bind.ts";
 import { decodeEvent } from "../domain/event_codec.ts";
-import { DAY, journal, lesson, ms, must, T0, uuid } from "../domain/fixture_test.ts";
+import { client, DAY, journal, lesson, ms, must, T0, uuid } from "../domain/fixture_test.ts";
 import { deviceId, eventId } from "../domain/ids.brand.ts";
 import type { JournalEvent } from "../domain/journal.ts";
 import ru from "../i18n/ru.json" with { type: "json" };
@@ -48,7 +48,7 @@ function seed(): readonly JournalEvent[] {
 }
 
 async function mount(root: HTMLElement, store: JournalStore) {
-  root.append(...["panel", "client", "confirm", "void-payment"].map(pageElement));
+  root.append(...["panel", "client", "confirm", "void-payment", "archive-client"].map(pageElement));
   const log: string[] = [];
   let events = 0;
   let panelView: Parameters<Parameters<typeof panelScreen>[0]["show"]>[0] | undefined;
@@ -98,6 +98,11 @@ async function mount(root: HTMLElement, store: JournalStore) {
       log.push("ask");
     },
     onVoided: (what) => log.push(`voided ${what}`),
+    askArchive: () => {
+      archiveQuestion(root).showModal();
+      log.push("ask archive");
+    },
+    onArchived: (isArchived) => log.push(isArchived ? "archived" : "restored"),
     onChanged: async () => {
       log.push("changed");
       await panel.refresh();
@@ -127,6 +132,15 @@ function question(root: HTMLElement): HTMLDialogElement {
   const el = root.querySelector("#void-payment");
   if (!(el instanceof HTMLDialogElement)) {
     throw new Error("no #void-payment");
+  }
+  return el;
+}
+
+// The dialog of «В архив».
+function archiveQuestion(root: HTMLElement): HTMLDialogElement {
+  const el = root.querySelector("#archive-client");
+  if (!(el instanceof HTMLDialogElement)) {
+    throw new Error("no #archive-client");
   }
   return el;
 }
@@ -343,6 +357,7 @@ test("card: the actions are a list, an icon and a word in each row, the panel's 
   assertEquals(rows, [
     ["#i-coin", "action.payment"],
     ["#i-calendar-plus", "action.newLesson"],
+    ["#i-archive", "client.archive"],
   ]);
 });
 
@@ -370,7 +385,8 @@ test("card: each action is a row across the list, its word in one line, at 320 p
   doc.getElementById("client")?.classList.add("current");
   const list = doc.querySelector('[aria-labelledby="client-actions-title"]');
   const rows = [...(list?.querySelectorAll<HTMLElement>(":scope > li") ?? [])];
-  assertEquals(rows.length, 2);
+  // Payment, new lesson, and both ways of the archive, one shown at a time.
+  assertEquals(rows.length, 4);
   for (const li of rows) {
     const word = li.querySelector<HTMLElement>("[data-t]");
     const key = word?.getAttribute("data-t") ?? "";
@@ -997,7 +1013,7 @@ test("card: every question of the page stands inside a window of 320 px", async 
     el.removeAttribute("data-cloak");
   }
   const dialogs = [...doc.querySelectorAll("dialog")];
-  assertEquals(dialogs.map((d) => d.id).sort(), ["confirm", "void-payment"]);
+  assertEquals(dialogs.map((d) => d.id).sort(), ["archive-client", "confirm", "void-payment"]);
   for (const d of dialogs) {
     d.showModal();
     // Without the opening move: its end is what counts.
@@ -1005,5 +1021,143 @@ test("card: every question of the page stands inside a window of 320 px", async 
     const box = d.getBoundingClientRect();
     assertEquals(box.left >= 0 && box.right <= 320, true, `${d.id}: ${box.left}..${box.right}`);
     d.close();
+  }
+});
+
+function actionKeys(root: HTMLElement): (string | null | undefined)[] {
+  return [...root.querySelectorAll("#client .card-actions > li")]
+    .filter(shown)
+    .map((li) => li.querySelector("[data-t]")?.getAttribute("data-t"));
+}
+
+function archived(root: HTMLElement): string[] {
+  return [...root.querySelectorAll("[data-list='panel.archive.rows'] > li")].map((li) =>
+    visibleText(li).replace(/\s+/g, " ").trim(),
+  );
+}
+
+test("card: a client with nothing open goes to the archive at once, and back", async (root) => {
+  const store = memoryStore(seed());
+  const screen = await mount(root, store);
+  await openCard(root, "Тихий кит", screen.log);
+  control(root, "client.archive").click();
+  await until(() => screen.log().includes("archived"), "archived");
+  assertEquals(screen.log().includes("ask archive"), false, "nothing to warn of");
+  assertEquals(screen.log().slice(-2), ["changed", "archived"], "the other screens follow");
+  const last = (await store.all()).at(-1);
+  assertEquals(
+    [last?.type, last?.data],
+    ["client.changed", { client_id: client(2), status: "archived" }],
+  );
+  assertEquals(decodeEvent(last).ok, true);
+  assertEquals(archived(root), ["Тихий кит"]);
+  assertEquals(title(root), "Тихий кит", "the card stays open");
+  assertEquals(lines(root.querySelector("#client"), ".chip"), ["в архиве"]);
+  assertEquals(actionKeys(root), ["action.payment", "client.restore"]);
+
+  control(root, "client.restore").click();
+  await until(() => screen.log().includes("restored"), "restored");
+  assertEquals(archived(root), []);
+  assertEquals(row(root, "Тихий кит").localName, "li");
+  assertEquals(actionKeys(root), ["action.payment", "action.newLesson", "client.archive"]);
+});
+
+test("card: «В архив» warns of the lessons to come, those paid ahead and the debt", async (root) => {
+  const store = memoryStore(seed());
+  const before = (await store.all()).length;
+  const screen = await mount(root, store);
+  await openCard(root, "Весёлый дельфин", screen.log);
+  control(root, "client.archive").click();
+  const ask = archiveQuestion(root);
+  await until(() => ask.open, "the question");
+  assertEquals(lines(ask, "p"), [
+    "Весёлый дельфин",
+    "Оплачено, но не проведено: 2",
+    "Занятий впереди: 1. Они уйдут из расписания и вернутся вместе с клиентом.",
+  ]);
+  control(ask, "confirm.no").click();
+  await until(() => !ask.open, "closed");
+  assertEquals((await store.all()).length, before, "«Нет» writes nothing");
+
+  control(root, "client.archive").click();
+  await until(() => ask.open, "the question again");
+  control(ask, "confirm.yes").click();
+  await until(() => screen.log().includes("archived"), "archived");
+  assertEquals(archived(root), ["Весёлый дельфин"]);
+  assertEquals(shown(section(root, "client.nextLessons")), false, "no lessons to come");
+  assertEquals(history(root).length, 3, "the history stays");
+
+  control(root, "client.restore").click();
+  await until(() => screen.log().includes("restored"), "restored");
+  assertEquals(lines(section(root, "client.nextLessons"), "li"), ["вс 12:00"], "back again");
+});
+
+test("card: a debtor in the archive keeps the debt in sight, no new block is offered", async (root) => {
+  const j = journal();
+  j.client(1, "Должник");
+  j.block(1, 1, 1, T0, { price: 100_000 });
+  j.block(2, 1, 2, T0, { price: 200_000 });
+  for (let n = 1; n <= 3; n++) {
+    j.lesson(n, 1, T0 + n * DAY);
+    j.completed(n, { occurredAt: T0 + n * DAY });
+  }
+  const screen = await mount(root, memoryStore(j.events));
+  await openCard(root, "Должник", screen.log);
+  control(root, "client.archive").click();
+  const ask = archiveQuestion(root);
+  await until(() => ask.open, "the question");
+  assertEquals(
+    lines(ask, "p").map((l) => l.replace(/\s/g, " ")),
+    ["Должник", "Долг: 3 · 3 000 ₽"],
+  );
+  control(ask, "confirm.yes").click();
+  await until(() => screen.log().includes("archived"), "archived");
+  assertEquals(archived(root), ["Должник долг 3"]);
+  assertEquals(shown(root.querySelector('#client [data-t="client.offer"]')), false);
+});
+
+// Nothing is bound in the frame: every badge is there at once, the words come
+// from the catalog by hand, the numbers are long ones.
+test("card: the badges and the line of a block wrap inside a window of 320 px", async (root) => {
+  const frame = h("iframe", { srcdoc: "", width: "320", height: "640" });
+  const loaded = new Promise((resolve) => frame.addEventListener("load", resolve, { once: true }));
+  root.append(frame);
+  await loaded;
+  const doc = frame instanceof HTMLIFrameElement ? frame.contentDocument : null;
+  const view = doc?.defaultView;
+  if (!doc || !view) {
+    throw new Error("no frame document");
+  }
+  doc.adoptedStyleSheets = [beerCss, appCss].map((css) => {
+    const sheet = new view.CSSStyleSheet();
+    sheet.replaceSync(css);
+    return sheet;
+  });
+  doc.body.replaceWith(doc.importNode(pageDocument().body, true));
+  for (const el of doc.querySelectorAll("[data-cloak]")) {
+    el.removeAttribute("data-cloak");
+  }
+  doc.getElementById("client")?.classList.add("current");
+  const list = doc.querySelector("#client [data-list='client.blocks']");
+  const template = list?.querySelector("template");
+  if (!list || !template) {
+    throw new Error("no blocks");
+  }
+  list.append(doc.importNode(template.content, true));
+  for (const el of doc.querySelectorAll("#client [data-t]")) {
+    el.textContent = catalog.get(el.getAttribute("data-t") ?? "") ?? "";
+  }
+  for (const el of doc.querySelectorAll("#client [data-field]")) {
+    const isSum = /money|awaiting|unpaid|received|price/i.test(el.getAttribute("data-field") ?? "");
+    el.textContent = isSum ? "13 000 ₽" : "10";
+  }
+  const chips = [...doc.querySelectorAll("#client .chip")];
+  const line = list.querySelector("summary > .max");
+  assertEquals([chips.length > 3, line !== null], [true, true]);
+  for (const el of [...chips, ...(line === null ? [] : [line])]) {
+    const range = doc.createRange();
+    range.selectNodeContents(el);
+    const right = range.getBoundingClientRect().right;
+    assertEquals(right <= 320, true, `${el.textContent?.trim()}: ${right}`);
   }
 });

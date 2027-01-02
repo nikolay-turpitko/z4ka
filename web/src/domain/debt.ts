@@ -15,6 +15,11 @@ export function unpaidLessons(b: BlockState): number {
   return Math.max(0, b.purchased - b.paid);
 }
 
+// Lessons of the block paid ahead: not taken yet.
+export function prepaidLessons(b: BlockState): number {
+  return Math.max(0, b.paid - b.attended);
+}
+
 // Lessons the client took that no block took: only a new block settles them.
 export function unchargedLessons(s: State, client: ClientId): number {
   let n = 0;

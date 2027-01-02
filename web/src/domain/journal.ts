@@ -38,6 +38,15 @@ export type ClientCreated = Envelope & {
   readonly data: { readonly id: ClientId; readonly alias: string; readonly notes: string };
 };
 
+// `archived`: out of the panel and the lists of the forms (archive.ts).
+export type ClientStatus = "active" | "archived";
+
+// An edit of a client. The status is all a screen edits so far.
+export type ClientChanged = Envelope & {
+  readonly type: "client.changed";
+  readonly data: { readonly client_id: ClientId; readonly status: ClientStatus };
+};
+
 // A block sold: `purchased` lessons, bought on the day `purchased_on` and good
 // through the day `expires_on`, if a term is set.
 export type BlockCreated = Envelope & {
@@ -112,6 +121,7 @@ export type EventVoided = Envelope & {
 
 export type JournalEvent =
   | ClientCreated
+  | ClientChanged
   | BlockCreated
   | LessonCreated
   | LessonCompleted

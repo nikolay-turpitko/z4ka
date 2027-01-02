@@ -1,8 +1,9 @@
 // The clients panel («Клиенты») from the folded state: one row per client,
 // most urgent first. The row carries numbers and
 // moments; words, dates and colours are the shell's.
+import { isArchived, isTakenOff } from "./archive.ts";
 import { debtMoney, owedLessons, unchargedLessons, unpaidMoney } from "./debt.ts";
-import type { BlockState, State } from "./fold.ts";
+import type { BlockState, ClientState, State } from "./fold.ts";
 import type { BlockId, ClientId, EventId, LessonId } from "./ids.brand.ts";
 import type { Money } from "./money.brand.ts";
 import type { Time } from "./time.brand.ts";
@@ -200,96 +201,123 @@ function nearer(
   return a.id < b.id;
 }
 
+// The row of one client, in the archive too: the card's summary.
+export function clientRow(
+  s: State,
+  c: ClientState,
+  now: Time,
+  options: PanelOptions = PANEL_DEFAULTS,
+): PanelRow {
+  const blocks: BlockState[] = [];
+  const uncharged = unchargedLessons(s, c.id);
+  let debt = uncharged;
+  let remaining = 0;
+  let ordinaryLeft: number | null = null;
+  let purchased = 0;
+  for (const b of s.blocks.values()) {
+    if (b.client !== c.id) {
+      continue;
+    }
+    blocks.push(b);
+    debt += owedLessons(b);
+    const left = b.purchased - b.attended;
+    remaining += left;
+    if (b.purchased > 1) {
+      ordinaryLeft = (ordinaryLeft ?? 0) + left;
+    }
+    if (left > 0) {
+      purchased += b.purchased;
+    }
+  }
+  let next: Time | null = null;
+  let toHold: { readonly id: LessonId; readonly at: Time } | null = null;
+  let held: { readonly id: LessonId; readonly at: Time } | null = null;
+  let mark: EventId | null = null;
+  for (const l of s.lessons.values()) {
+    if (l.client !== c.id) {
+      continue;
+    }
+    const isPlanned = l.status === "planned";
+    if (
+      isPlanned &&
+      !isTakenOff(c, l.startsAt, now) &&
+      l.startsAt >= now &&
+      (next === null || l.startsAt < next)
+    ) {
+      next = l.startsAt;
+    }
+    const candidate = { id: l.id, at: l.startsAt };
+    if (
+      l.startsAt >= now - options.holdBehind &&
+      l.startsAt <= now + options.holdAhead &&
+      nearer(candidate, isPlanned ? toHold : held, now)
+    ) {
+      if (isPlanned) {
+        toHold = candidate;
+      } else {
+        held = candidate;
+        mark = l.completion;
+      }
+    }
+  }
+  const since = debtSince(s, c.id);
+  const inMoney = debtMoney(blocks);
+  if (!inMoney.ok) {
+    // The debt is at most the sum of the prices, none over MAX_SUM, so this
+    // needs some 90 000 of the dearest blocks: as for payments in the fold,
+    // a program error.
+    throw new Error(`clientRow: the debt of client ${c.id} is out of range`);
+  }
+  const unpaid = unpaidMoney(blocks);
+  if (!unpaid.ok) {
+    throw new Error(`clientRow: the unpaid sum of client ${c.id} is out of range`);
+  }
+  return {
+    client: c.id,
+    alias: c.alias,
+    status: statusOf(
+      uncharged,
+      since === null ? null : now - since,
+      remaining,
+      ordinaryLeft,
+      options,
+    ),
+    debt,
+    uncharged,
+    debtMoney: inMoney.value,
+    debtSince: since,
+    remaining,
+    ordinaryLeft,
+    purchased,
+    next,
+    toHold: toHold === null ? null : toHold.id,
+    held: toHold === null ? mark : null,
+    awaiting: debt === 0 && unpaid.value !== null && unpaid.value > 0 ? unpaid.value : null,
+  };
+}
+
+// The clients in work: none of the archive.
 export function panelRows(
   s: State,
   now: Time,
   options: PanelOptions = PANEL_DEFAULTS,
 ): readonly PanelRow[] {
-  const rows: PanelRow[] = [];
-  for (const c of s.clients.values()) {
-    const blocks: BlockState[] = [];
-    const uncharged = unchargedLessons(s, c.id);
-    let debt = uncharged;
-    let remaining = 0;
-    let ordinaryLeft: number | null = null;
-    let purchased = 0;
-    for (const b of s.blocks.values()) {
-      if (b.client !== c.id) {
-        continue;
-      }
-      blocks.push(b);
-      debt += owedLessons(b);
-      const left = b.purchased - b.attended;
-      remaining += left;
-      if (b.purchased > 1) {
-        ordinaryLeft = (ordinaryLeft ?? 0) + left;
-      }
-      if (left > 0) {
-        purchased += b.purchased;
-      }
-    }
-    let next: Time | null = null;
-    let toHold: { readonly id: LessonId; readonly at: Time } | null = null;
-    let held: { readonly id: LessonId; readonly at: Time } | null = null;
-    let mark: EventId | null = null;
-    for (const l of s.lessons.values()) {
-      if (l.client !== c.id) {
-        continue;
-      }
-      const isPlanned = l.status === "planned";
-      if (isPlanned && l.startsAt >= now && (next === null || l.startsAt < next)) {
-        next = l.startsAt;
-      }
-      const candidate = { id: l.id, at: l.startsAt };
-      if (
-        l.startsAt >= now - options.holdBehind &&
-        l.startsAt <= now + options.holdAhead &&
-        nearer(candidate, isPlanned ? toHold : held, now)
-      ) {
-        if (isPlanned) {
-          toHold = candidate;
-        } else {
-          held = candidate;
-          mark = l.completion;
-        }
-      }
-    }
-    const since = debtSince(s, c.id);
-    const inMoney = debtMoney(blocks);
-    if (!inMoney.ok) {
-      // The debt is at most the sum of the prices, none over MAX_SUM, so this
-      // needs some 90 000 of the dearest blocks: as for payments in the fold,
-      // a program error.
-      throw new Error(`panelRows: the debt of client ${c.id} is out of range`);
-    }
-    const unpaid = unpaidMoney(blocks);
-    if (!unpaid.ok) {
-      throw new Error(`panelRows: the unpaid sum of client ${c.id} is out of range`);
-    }
-    rows.push({
-      client: c.id,
-      alias: c.alias,
-      status: statusOf(
-        uncharged,
-        since === null ? null : now - since,
-        remaining,
-        ordinaryLeft,
-        options,
-      ),
-      debt,
-      uncharged,
-      debtMoney: inMoney.value,
-      debtSince: since,
-      remaining,
-      ordinaryLeft,
-      purchased,
-      next,
-      toHold: toHold === null ? null : toHold.id,
-      held: toHold === null ? mark : null,
-      awaiting: debt === 0 && unpaid.value !== null && unpaid.value > 0 ? unpaid.value : null,
-    });
-  }
-  return rows.sort(byUrgency);
+  return [...s.clients.values()]
+    .filter((c) => !isArchived(c))
+    .map((c) => clientRow(s, c, now, options))
+    .sort(byUrgency);
+}
+
+// The clients in the archive, in the same order.
+export function archivedRows(
+  s: State,
+  now: Time,
+  options: PanelOptions = PANEL_DEFAULTS,
+): readonly PanelRow[] {
+  return [...s.clients.values()]
+    .filter(isArchived)
+    .map((c) => clientRow(s, c, now, options))
+    .sort(byUrgency);
 }
 
 // due («Заканчивается»): a client with ordinary blocks and lessons left there

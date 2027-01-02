@@ -5,11 +5,13 @@
 // start alone parts the lessons — not started yet: to come, at most UPCOMING of
 // them; started: the history, all of them — held or not, so that a mark set or
 // taken off leaves the lesson in its place.
+import { isArchived, isTakenOff } from "./archive.ts";
+import { prepaidLessons } from "./debt.ts";
 import { type BlockState, fifoBlocks, type State } from "./fold.ts";
 import type { ClientId, EventId, LessonId, PaymentId } from "./ids.brand.ts";
 import type { ReceiptStatus } from "./journal.ts";
 import type { Money } from "./money.brand.ts";
-import { PANEL_DEFAULTS, type PanelOptions, type PanelRow, panelRows } from "./panel.ts";
+import { clientRow, PANEL_DEFAULTS, type PanelOptions, type PanelRow } from "./panel.ts";
 import type { Time } from "./time.brand.ts";
 
 const UPCOMING = 3;
@@ -37,9 +39,13 @@ export type CardPayment = {
 
 // blocks: current ones, the oldest first, as FIFO uses them; pastBlocks: the
 // newest first. upcoming: the nearest first; history and payments: the latest
-// first.
+// first. planned: all the lessons to come, not only the nearest; prepaid: the
+// lessons paid ahead, over the blocks.
 export type ClientCard = {
   readonly row: PanelRow;
+  readonly isArchived: boolean;
+  readonly planned: number;
+  readonly prepaid: number;
   readonly notes: string;
   readonly blocks: readonly BlockState[];
   readonly pastBlocks: readonly BlockState[];
@@ -77,15 +83,14 @@ export function clientCard(
   options: PanelOptions = PANEL_DEFAULTS,
 ): ClientCard | null {
   const c = s.clients.get(client);
-  const row = panelRows(s, now, options).find((r) => r.client === client);
-  if (c === undefined || row === undefined) {
+  if (c === undefined) {
     return null;
   }
   const own = fifoBlocks(s.blocks, client);
   const upcoming: CardLesson[] = [];
   const history: CardLesson[] = [];
   for (const l of s.lessons.values()) {
-    if (l.client !== client) {
+    if (l.client !== client || isTakenOff(c, l.startsAt, now)) {
       continue;
     }
     (l.startsAt > now ? upcoming : history).push({
@@ -111,7 +116,10 @@ export function clientCard(
       }),
     );
   return {
-    row,
+    row: clientRow(s, c, now, options),
+    isArchived: isArchived(c),
+    planned: upcoming.length,
+    prepaid: own.reduce((n, b) => n + prepaidLessons(b), 0),
     notes: c.notes,
     blocks: own.filter(isCurrent),
     pastBlocks: own.filter((b) => !isCurrent(b)).reverse(),

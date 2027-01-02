@@ -26,6 +26,8 @@
     <symbol id="i-dumbbell" viewBox="0 0 24 24"><path d="M7 12h10M7 5v14M17 5v14M2.5 8.5v7M21.5 8.5v7"/></symbol>
     <symbol id="i-x" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6M15 9l-6 6"/></symbol>
     <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3"/><path d="M6 7l1 14h10l1-14"/><path d="M10 11v6M14 11v6"/></symbol>
+    <symbol id="i-archive" viewBox="0 0 24 24"><path d="M3 4h18v5H3zM5 9v11h14V9M10 13h4"/></symbol>
+    <symbol id="i-archive-up" viewBox="0 0 24 24"><path d="M3 4h18v5H3zM5 9v11h14V9M12 18v-6M9 15l3-3 3 3"/></symbol>
     <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></symbol>
     <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m16 16 4 4"/></symbol>
     <symbol id="i-filter" viewBox="0 0 24 24"><path d="M4 5h16l-6 7v6l-4 2v-8L4 5z"/></symbol>
@@ -149,6 +151,23 @@
       <p class="small-text" data-show="panel.isEmpty" data-t="panel.empty"></p>
       <p class="small-text" data-show="panel.isEmptyFilter" data-t="panel.emptyFilter"></p>
 
+      <!-- Архив: строка открывает карточку, вернуть клиента — там. -->
+      <details class="archive" data-show="panel.archive.isShown">
+        <summary class="row">
+          <i><svg viewBox="0 0 24 24"><use href="#i-archive"></use></svg></i>
+          <span><span data-t="panel.archive"></span> (<span data-field="panel.archive.count"></span>)</span>
+          <span class="max"></span>
+          <i><svg viewBox="0 0 24 24"><use href="#i-chevron"></use></svg></i>
+        </summary>
+        <ul class="list" data-list="panel.archive.rows">
+          <template data-key="key">
+            <li>
+              <a class="max" href="#client" data-action="openClient"><b data-field="alias"></b> <span class="small-text" data-show="hasDebt"><span data-t="panel.badge.debt"></span> <span data-field="debt"></span></span></a>
+            </li>
+          </template>
+        </ul>
+      </details>
+
       <a class="button square round extra fab" href="#client-new"><i><svg viewBox="0 0 24 24"><use href="#i-user-plus"></use></svg></i><span class="visually-hidden" data-t="panel.newClient"></span></a>
     </section>
 
@@ -197,6 +216,7 @@
       <section aria-labelledby="client-summary-title">
         <h2 id="client-summary-title" class="visually-hidden" data-t="client.summary"></h2>
         <p class="row tiny-space">
+          <span class="chip small" data-show="client.isArchived"><i><svg viewBox="0 0 24 24"><use href="#i-archive"></use></svg></i><span data-t="client.archive.badge"></span></span>
           <span class="chip small error" data-show="client.isUncharged"><i><svg viewBox="0 0 24 24"><use href="#i-alert"></use></svg></i><span data-t="panel.badge.debt"></span><span data-field="client.debt"></span></span>
           <span class="chip small error" data-show="client.isOverdue"><i><svg viewBox="0 0 24 24"><use href="#i-alert"></use></svg></i><span data-t="panel.badge.debt"></span><span data-field="client.debt"></span><span data-show="client.hasDebtMoney" data-t="client.debtSep"></span><span data-show="client.hasDebtMoney" data-field="client.debtMoney"></span></span>
           <span class="chip small warning" data-show="client.isDebt"><i><svg viewBox="0 0 24 24"><use href="#i-hourglass"></use></svg></i><span data-t="panel.badge.debt"></span><span data-field="client.debt"></span><span data-show="client.hasDebtMoney" data-t="client.debtSep"></span><span data-show="client.hasDebtMoney" data-field="client.debtMoney"></span></span>
@@ -218,10 +238,22 @@
             <span data-t="action.payment"></span>
           </button>
         </li>
-        <li>
+        <li data-hide="client.isArchived">
           <button type="button" data-action="cardNewLesson">
             <i><svg viewBox="0 0 24 24"><use href="#i-calendar-plus"></use></svg></i>
             <span data-t="action.newLesson"></span>
+          </button>
+        </li>
+        <li data-hide="client.isArchived">
+          <button type="button" data-action="archiveClient">
+            <i><svg viewBox="0 0 24 24"><use href="#i-archive"></use></svg></i>
+            <span data-t="client.archive"></span>
+          </button>
+        </li>
+        <li data-show="client.isArchived">
+          <button type="button" data-action="restoreClient">
+            <i><svg viewBox="0 0 24 24"><use href="#i-archive-up"></use></svg></i>
+            <span data-t="client.restore"></span>
           </button>
         </li>
       </ul>
@@ -680,11 +712,29 @@
     </form>
   </dialog>
 
+  <!-- «В архив» — с вопросом, только когда есть о чём предупредить: долг, оплаченное вперёд, занятия впереди. -->
+  <dialog id="archive-client" aria-labelledby="archive-client-title">
+    <form method="dialog">
+      <h2 id="archive-client-title" class="h6" data-t="client.archive.ask"></h2>
+      <p><b data-field="client.alias"></b></p>
+      <p data-show="client.hasDebt"><span data-t="client.now.debt"></span> <span data-field="client.debt"></span><span data-show="client.hasDebtMoney"> <span data-t="client.debtSep"></span> <span data-field="client.debtMoney"></span></span></p>
+      <p data-show="client.hasPrepaid"><span data-t="client.archive.prepaid"></span> <span data-field="client.prepaid"></span></p>
+      <p data-show="client.hasPlanned"><span data-t="client.archive.planned"></span> <span data-field="client.planned"></span>. <span data-t="client.archive.planned.after"></span></p>
+      <div class="right-align">
+        <button value="cancel" class="border" data-t="confirm.no"></button>
+        <button value="ok" data-action="confirmArchive" data-t="confirm.yes"></button>
+      </div>
+    </form>
+  </dialog>
+
   <!-- Сообщение снизу (src/shell/notice.ts): «Состоялось» выключили — в расписании или в карточке. -->
   <div id="unmarked" class="snackbar" role="status" data-t="notice.unmarked"></div>
   <!-- Оплату отменили или блок убрали в карточке: что стало с долгом. -->
   <div id="payment-voided" class="snackbar" role="status"><span><span data-t="notice.paymentVoided"></span> <span data-show="client.hasDebt"><span data-t="client.now.debt"></span> <span data-field="client.debt"></span><span data-show="client.hasDebtMoney"> <span data-t="client.debtSep"></span> <span data-field="client.debtMoney"></span></span></span><span data-show="client.isAwaiting"><span data-t="client.now.awaiting"></span> <span data-field="client.awaiting"></span></span><span data-show="client.isSettled" data-t="client.now.settled"></span></span></div>
   <div id="block-removed" class="snackbar" role="status"><span><span data-t="notice.blockRemoved"></span> <span data-show="client.hasDebt"><span data-t="client.now.debt"></span> <span data-field="client.debt"></span><span data-show="client.hasDebtMoney"> <span data-t="client.debtSep"></span> <span data-field="client.debtMoney"></span></span></span><span data-show="client.isAwaiting"><span data-t="client.now.awaiting"></span> <span data-field="client.awaiting"></span></span><span data-show="client.isSettled" data-t="client.now.settled"></span></span></div>
+
+  <div id="archived" class="snackbar" role="status" data-t="notice.archived"></div>
+  <div id="restored" class="snackbar" role="status" data-t="notice.restored"></div>
 
   <nav id="main-bar" class="bottom main-bar" aria-labelledby="main-bar-title" data-cloak>
     <span id="main-bar-title" class="visually-hidden" data-t="nav.main"></span>

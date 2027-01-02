@@ -35,7 +35,9 @@ export function randomJournal(seed: number, size: number): readonly JournalEvent
   for (let i = 0; i < size; i += 1) {
     const k = r();
     const c = pick(clients);
-    if (c === undefined || k < 0.08) {
+    if (c !== undefined && k < 0.03) {
+      ids.push(j.clientChanged(c, r() < 0.6 ? "archived" : "active", env()));
+    } else if (c === undefined || k < 0.1) {
       const n = clients.length + 1;
       ids.push(j.client(n, `client ${n}`, env()));
       clients.push(n);

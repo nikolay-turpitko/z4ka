@@ -275,3 +275,17 @@ Deno.test("scheduleDays: a lesson held ahead of its start carries its completion
   assertEquals(rowOf(list, 1)?.completion, state.lessons.get(lesson(1))?.completion ?? "not held");
   assertEquals(rowOf(list, 2)?.completion, state.lessons.get(lesson(2))?.completion ?? "not held");
 });
+
+Deno.test("scheduleDays: a client in the archive loses the lessons to come, the started ones stay", () => {
+  const j = journal();
+  j.client(1, "Лань");
+  j.client(2, "Лев");
+  j.lesson(1, 1, T0 - HOUR);
+  j.lesson(2, 1, T0 + HOUR);
+  j.lesson(3, 2, T0 + HOUR);
+  j.clientChanged(1, "archived");
+  const there = () => [1, 2, 3].map((n) => dayOf(days(j), n) !== undefined);
+  assertEquals(there(), [true, false, true]);
+  j.clientChanged(1, "active");
+  assertEquals(there(), [true, true, true], "back with the client");
+});

@@ -7,6 +7,7 @@
 import type { Action, ActionContext, Fields, Submit } from "../bind/bind.ts";
 import {
   type Busy,
+  busyLessons,
   clientsByRecency,
   MAX_DURATION,
   nextFreeSlot,
@@ -165,7 +166,7 @@ export function lessonNewScreen(deps: LessonNewDeps): LessonNewScreen {
 
   async function prepare(picked: ClientId | null = null): Promise<void> {
     const state = await deps.store.state();
-    const busy = [...state.lessons.values()];
+    const busy = busyLessons(state, deps.now());
     const start = nextFreeSlot(busy, deps.now(), DURATION);
     if (!start.ok) {
       throw new Error(`lessonNew: no free time: ${start.error.kind}`);

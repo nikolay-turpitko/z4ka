@@ -7,6 +7,7 @@
 import type { CalendarDate } from "./date.brand.ts";
 import type { BlockId, ClientId, EventId, LessonId, PaymentId } from "./ids.brand.ts";
 import {
+  type ClientStatus,
   type EventKey,
   eventOrder,
   type JournalEvent,
@@ -17,10 +18,12 @@ import {
 import { addMoney, type Money, ZERO_MONEY } from "./money.brand.ts";
 import type { Time } from "./time.brand.ts";
 
+// `status`: the last one of client.changed, else active.
 export type ClientState = {
   readonly id: ClientId;
   readonly alias: string;
   readonly notes: string;
+  readonly status: ClientStatus;
 };
 
 // `attended`: lessons charged; `paid`: lessons covered by payments;
@@ -139,6 +142,7 @@ export function ownersOf(
       case "client.created":
         o = e.data.id;
         break;
+      case "client.changed":
       case "block.created":
       case "lesson.created":
       case "payment.recorded":
@@ -281,7 +285,7 @@ export function foldWithOrigins(events: readonly JournalEvent[]): {
       recent.set(owner, key(e));
     }
     // An edit cannot be voided, the next edit corrects it.
-    if (voided.has(e.id) && e.type !== "payment.changed") {
+    if (voided.has(e.id) && e.type !== "payment.changed" && e.type !== "client.changed") {
       continue;
     }
     // Provisional rule (the spec is silent): a repeated creation of a known id
@@ -290,10 +294,23 @@ export function foldWithOrigins(events: readonly JournalEvent[]): {
     switch (e.type) {
       case "client.created":
         if (!clients.has(e.data.id)) {
-          clients.set(e.data.id, { id: e.data.id, alias: e.data.alias, notes: e.data.notes });
+          clients.set(e.data.id, {
+            id: e.data.id,
+            alias: e.data.alias,
+            notes: e.data.notes,
+            status: "active",
+          });
           origins.clients.set(e.data.id, key(e));
         }
         break;
+      case "client.changed": {
+        // Unknown or voided: nothing to change.
+        const c = clients.get(e.data.client_id);
+        if (c !== undefined) {
+          clients.set(c.id, { ...c, status: e.data.status });
+        }
+        break;
+      }
       case "block.created":
         if (!blocks.has(e.data.id)) {
           const b: BlockState = {

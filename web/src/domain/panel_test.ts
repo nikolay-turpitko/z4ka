@@ -6,6 +6,7 @@ import { client, DAY, HOUR, journal, lesson, MINUTE, ms, T0 } from "./fixture_te
 import { fold } from "./fold.ts";
 import { parseMoney } from "./money_input.ts";
 import {
+  archivedRows,
   filterRows,
   PANEL_DEFAULTS,
   type PanelRow,
@@ -718,4 +719,30 @@ Deno.test("awaiting: lessons not paid yet and no debt; owed ones are a debt, a f
   g.j.client(1, "Даром");
   g.j.block(1, 1, 5, T0);
   assertEquals(only(g).awaiting, null);
+});
+
+Deno.test("panel: a client in the archive is out of the rows, whatever it owes, and in the archive's", () => {
+  const f = fixture();
+  f.j.client(1, "Лань");
+  f.j.block(1, 1, 4, T0);
+  f.attend(1, 2);
+  f.plan(1, NOW + DAY);
+  f.j.client(2, "Лев");
+  f.j.clientChanged(1, "archived");
+  const s = () => fold(f.j.events);
+  assertEquals(
+    rows(f).map((r) => r.alias),
+    ["Лев"],
+  );
+  const [row, ...rest] = archivedRows(s(), ms(NOW));
+  assertEquals([row?.alias, row?.debt, row?.next, rest.length], ["Лань", 2, null, 0]);
+  f.j.clientChanged(1, "active");
+  assertEquals(
+    rows(f).map((r) => [r.alias, r.next]),
+    [
+      ["Лань", ms(NOW + DAY)],
+      ["Лев", null],
+    ],
+  );
+  assertEquals(archivedRows(s(), ms(NOW)), []);
 });

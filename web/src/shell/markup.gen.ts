@@ -36,12 +36,15 @@ export type MarkupView = {
     readonly hasNotes: boolean;
     readonly hasPastBlocks: boolean;
     readonly hasPayments: boolean;
+    readonly hasPlanned: boolean;
+    readonly hasPrepaid: boolean;
     readonly history: readonly {
       readonly at: string | number;
       readonly isHeld: boolean;
       readonly key: string | number;
     }[];
     readonly historyTotal: string | number;
+    readonly isArchived: boolean;
     readonly isAwaiting: boolean;
     readonly isDebt: boolean;
     readonly isEnded: boolean;
@@ -81,6 +84,8 @@ export type MarkupView = {
       readonly total: string | number;
     }[];
     readonly paymentsTotal: string | number;
+    readonly planned: string | number;
+    readonly prepaid: string | number;
     readonly purchased: string | number;
     readonly remaining: string | number;
   };
@@ -119,6 +124,16 @@ export type MarkupView = {
     readonly time: string | number;
   };
   readonly panel: {
+    readonly archive: {
+      readonly count: string | number;
+      readonly isShown: boolean;
+      readonly rows: readonly {
+        readonly alias: string | number;
+        readonly debt: string | number;
+        readonly hasDebt: boolean;
+        readonly key: string | number;
+      }[];
+    };
     readonly checks: {
       readonly count: string | number;
       readonly isShown: boolean;
@@ -197,11 +212,13 @@ export type MarkupView = {
 };
 
 export type MarkupAction =
+  | "archiveClient"
   | "askVoidPayment"
   | "back"
   | "cardNewLesson"
   | "cardPayment"
   | "checkLessonTime"
+  | "confirmArchive"
   | "countAlias"
   | "countNotes"
   | "eraseData"
@@ -214,6 +231,7 @@ export type MarkupAction =
   | "openScreen"
   | "paymentTotal"
   | "removeBlock"
+  | "restoreClient"
   | "setCardLessonHeld"
   | "setColor"
   | "setDensity"

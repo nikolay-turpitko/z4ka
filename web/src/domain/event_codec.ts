@@ -10,6 +10,7 @@ import {
   type DecodeError,
   readActor,
   readAlias,
+  readClientStatus,
   readDate,
   readEventType,
   readHlc,
@@ -24,6 +25,7 @@ import {
 import { blockId, clientId, deviceId, eventId, lessonId, paymentId } from "./ids.brand.ts";
 import type {
   BlockCreated,
+  ClientChanged,
   ClientCreated,
   Envelope,
   EventVoided,
@@ -123,6 +125,14 @@ function readClientCreated(value: unknown): Result<ClientCreated["data"], EventE
     return id.ok && alias.ok && notes.ok
       ? ok({ id: id.value, alias: alias.value, notes: notes.value })
       : null;
+  });
+}
+
+function readClientChanged(value: unknown): Result<ClientChanged["data"], EventError> {
+  return readObject(value, (f) => {
+    const client = f.required("client_id", (v) => readId(v, clientId));
+    const status = f.required("status", readClientStatus);
+    return client.ok && status.ok ? ok({ client_id: client.value, status: status.value }) : null;
   });
 }
 
@@ -310,6 +320,8 @@ export function decodeEvent(value: unknown): Result<JournalEvent, EventError> {
   switch (type.value) {
     case "client.created":
       return readEvent(value, type.value, readClientCreated);
+    case "client.changed":
+      return readEvent(value, type.value, readClientChanged);
     case "block.created":
       return readEvent(value, type.value, readBlockCreated);
     case "lesson.created":

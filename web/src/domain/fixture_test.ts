@@ -6,6 +6,7 @@ import { hlc, wallOf } from "./hlc.brand.ts";
 import type { BlockId, ClientId, DeviceId, EventId, LessonId, PaymentId } from "./ids.brand.ts";
 import { blockId, clientId, deviceId, eventId, lessonId, paymentId } from "./ids.brand.ts";
 import type {
+  ClientStatus,
   JournalEvent,
   NonEmpty,
   PaymentChange,
@@ -116,6 +117,8 @@ export function journal() {
         type: "client.created",
         data: { id: client(n), alias, notes: env.notes ?? "" },
       }),
+    clientChanged: (n: number, status: ClientStatus, env: Envelope = {}) =>
+      push({ ...head(env), type: "client.changed", data: { client_id: client(n), status } }),
     block: (
       n: number,
       c: number,

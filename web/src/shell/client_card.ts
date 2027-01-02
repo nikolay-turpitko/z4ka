@@ -2,6 +2,7 @@
 // it with its client; it shows the client's summary, blocks, lessons to come,
 // notes and history, and handles the card's actions: «Состоялось», the
 // undo of a mark, of a payment and of a block sold by mistake (event.voided),
+// the archive (client.changed),
 // and the ways into the payment form and the new lesson form with this client. Words come from the catalog in the
 // markup; the view carries only names, numbers, formatted moments and flags.
 import type { Action, ActionContext } from "../bind/bind.ts";
@@ -15,7 +16,7 @@ import {
 import { unpaidMoney } from "../domain/debt.ts";
 import type { BlockState } from "../domain/fold.ts";
 import type { ClientId, EventId, PaymentId } from "../domain/ids.brand.ts";
-import type { JournalEvent } from "../domain/journal.ts";
+import type { ClientStatus, JournalEvent } from "../domain/journal.ts";
 import { PANEL_DEFAULTS, type PanelOptions } from "../domain/panel.ts";
 import type { Time } from "../domain/time.brand.ts";
 import { type EnvelopeDeps, newEnvelope } from "./envelope.ts";
@@ -96,6 +97,13 @@ export type ClientCardView = {
   readonly awaiting: string;
   // Neither a debt nor lessons not paid yet.
   readonly isSettled: boolean;
+  readonly isArchived: boolean;
+  // Lessons paid ahead, and all the lessons to come: what «В архив» warns of,
+  // with the debt.
+  readonly hasPrepaid: boolean;
+  readonly prepaid: number;
+  readonly hasPlanned: boolean;
+  readonly planned: number;
   readonly hasNext: boolean;
   readonly next: string;
   readonly isOffer: boolean;
@@ -143,7 +151,12 @@ export type ClientCardDeps = EnvelopeDeps & {
   readonly askVoidPayment: () => void;
   // A payment or a block was voided here: the master is told what is owed now.
   readonly onVoided: (what: "payment" | "block") => void;
-  // A lesson was marked held or unmarked here, a payment or a block voided: the
+  // Opens the question of «В архив»: the card's view has what it warns of.
+  readonly askArchive: () => void;
+  // The client went to the archive (true) or came back.
+  readonly onArchived: (isArchived: boolean) => void;
+  // A lesson was marked held or unmarked here, a payment or a block voided, the
+  // client archived or taken back: the
   // other screens draw themselves again.
   readonly onChanged: () => Promise<void>;
   readonly show: (view: ClientCardView) => void;
@@ -162,6 +175,9 @@ export type ClientCardScreen = {
       | "askVoidPayment"
       | "voidPayment"
       | "removeBlock"
+      | "archiveClient"
+      | "confirmArchive"
+      | "restoreClient"
       | "toggleNotes"
       | "togglePast"
       | "cardPayment"
@@ -197,6 +213,11 @@ const EMPTY: ClientCardView = {
   isAwaiting: false,
   awaiting: "",
   isSettled: true,
+  isArchived: false,
+  hasPrepaid: false,
+  prepaid: 0,
+  hasPlanned: false,
+  planned: 0,
   hasNext: false,
   next: "",
   isOffer: false,
@@ -293,9 +314,14 @@ export function clientCardScreen(deps: ClientCardDeps): ClientCardScreen {
       isAwaiting: r.awaiting !== null,
       awaiting: r.awaiting === null ? "" : formatMoney(r.awaiting, CURRENCY, deps.locale),
       isSettled: r.debt === 0 && r.awaiting === null,
+      isArchived: card.isArchived,
+      hasPrepaid: card.prepaid > 0,
+      prepaid: card.prepaid,
+      hasPlanned: card.planned > 0,
+      planned: card.planned,
       hasNext: r.next !== null,
       next: r.next === null ? "" : formatNext(r.next, now, deps.locale, deps.timeZone),
-      isOffer: r.status === "ended" || r.status === "low",
+      isOffer: !card.isArchived && (r.status === "ended" || r.status === "low"),
       hasBlocks: card.blocks.length > 0,
       blocks: card.blocks.map(blockView),
       hasPastBlocks: card.pastBlocks.length > 0,
@@ -512,6 +538,36 @@ export function clientCardScreen(deps: ClientCardDeps): ClientCardScreen {
     );
   }
 
+  async function setStatus(status: ClientStatus): Promise<void> {
+    const of = opened();
+    const isArchived = status === "archived";
+    const { done } = await write(
+      (card, head, now) =>
+        card.isArchived === isArchived
+          ? null
+          : {
+              ...newEnvelope(head, now, deps),
+              type: "client.changed",
+              data: { client_id: of, status },
+            },
+      `client ${status}`,
+    );
+    if (done) {
+      deps.onArchived(isArchived);
+    }
+  }
+
+  // «В архив» asks only when there is something to warn of: it is undone by
+  // one touch, and nothing is lost by it.
+  async function archiveClient(): Promise<void> {
+    const view = await draw(opened());
+    if (view.hasDebt || view.hasPrepaid || view.hasPlanned) {
+      deps.askArchive();
+      return;
+    }
+    await setStatus("archived");
+  }
+
   // A touch on the notes: the two folded lines open whole, another touch
   // folds them. A text that fits two lines looks the same either way.
   async function toggleNotes(): Promise<void> {
@@ -536,6 +592,9 @@ export function clientCardScreen(deps: ClientCardDeps): ClientCardScreen {
       askVoidPayment,
       voidPayment,
       removeBlock,
+      archiveClient,
+      confirmArchive: () => setStatus("archived"),
+      restoreClient: () => setStatus("active"),
       toggleNotes,
       togglePast,
       cardPayment: () => deps.openPayment(opened(), "usual"),

@@ -69,7 +69,12 @@ Deno.test("fold: a created client is in the state with its alias", () => {
   const j = journal();
   j.client(1, "Мощный лев");
   const s = fold(j.events);
-  assertEquals(s.clients.get(client(1)), { id: client(1), alias: "Мощный лев", notes: "" });
+  assertEquals(s.clients.get(client(1)), {
+    id: client(1),
+    alias: "Мощный лев",
+    notes: "",
+    status: "active",
+  });
 });
 
 Deno.test("fold: client notes are kept as they are", () => {
@@ -709,4 +714,48 @@ Deno.test("eventOrder: moment, then device, then number", () => {
   const devA1 = { ...third, seq: 0 };
   const all = [...j.events, devA1].sort(eventOrder).map((e) => `${e.id}/${e.seq}`);
   assertEquals(all, [`${devA2}/0`, `${devA2}/3`, `${devB}/2`, `${late}/1`]);
+});
+
+Deno.test("fold: a client goes to the archive and back, all else of it stays", () => {
+  const j = journal();
+  j.client(1, "Лань", { notes: "через Марину" });
+  j.block(1, 1, 5, T0);
+  j.lesson(1, 1, T0 + DAY);
+  const before = fold(j.events);
+  j.clientChanged(1, "archived");
+  const archived = fold(j.events);
+  assertEquals(archived.clients.get(client(1)), {
+    id: client(1),
+    alias: "Лань",
+    notes: "через Марину",
+    status: "archived",
+  });
+  assertEquals([...archived.blocks], [...before.blocks]);
+  assertEquals([...archived.lessons], [...before.lessons]);
+  j.clientChanged(1, "active");
+  assertEquals([...fold(j.events).clients], [...before.clients]);
+});
+
+Deno.test("fold: the last status in journal order wins, whatever order the events came in", () => {
+  const j = journal();
+  j.client(1, "Лань");
+  j.clientChanged(1, "active", { at: T0 + 3 * DAY, dev: "dev-b" });
+  j.clientChanged(1, "archived", { at: T0 + 2 * DAY });
+  assertEquals(fold(j.events).clients.get(client(1))?.status, "active");
+});
+
+Deno.test("fold: a status of an unknown or a voided client changes nothing", () => {
+  const j = journal();
+  const made = j.client(1, "Лань");
+  j.clientChanged(1, "archived");
+  j.clientChanged(2, "archived");
+  j.voided(made);
+  assertEquals(fold(j.events).clients.size, 0);
+});
+
+Deno.test("fold: a status cannot be voided, only changed again", () => {
+  const j = journal();
+  j.client(1, "Лань");
+  j.voided(j.clientChanged(1, "archived"));
+  assertEquals(fold(j.events).clients.get(client(1))?.status, "archived");
 });

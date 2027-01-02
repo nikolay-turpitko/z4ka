@@ -7,6 +7,7 @@ import type { State } from "../domain/fold.ts";
 import type { DeviceId, EventId, PaymentId } from "../domain/ids.brand.ts";
 import type { PaymentChanged } from "../domain/journal.ts";
 import {
+  archivedRows,
   filterRows,
   PANEL_DEFAULTS,
   type PanelFilter,
@@ -67,16 +68,32 @@ export type ChecksView = {
   readonly rows: readonly CheckRowView[];
 };
 
+// One client of the archive; `key` is the client id, as in the list.
+export type ArchiveRowView = {
+  readonly key: string;
+  readonly alias: string;
+  readonly hasDebt: boolean;
+  readonly debt: number;
+};
+
+// The archive under the list: there only while somebody is in it.
+export type ArchiveView = {
+  readonly isShown: boolean;
+  readonly count: number;
+  readonly rows: readonly ArchiveRowView[];
+};
+
 // Up to this many clients fit in a glance: the panel shows no search and no
 // filter.
 const GLANCE = 10;
 
 // hasTools: the search and the filter are on the screen. isEmpty: there are no
-// clients at all; isEmptyFilter: there are, but the filter and the search keep
+// clients in work; isEmptyFilter: there are, but the filter and the search keep
 // none.
 export type PanelView = {
   readonly rows: readonly PanelRowView[];
   readonly checks: ChecksView;
+  readonly archive: ArchiveView;
   readonly hasTools: boolean;
   readonly isEmpty: boolean;
   readonly isEmptyFilter: boolean;
@@ -155,6 +172,15 @@ function checksView(s: State, deps: PanelDeps): ChecksView {
   return { isShown: rows.length > 0, count: rows.length, rows };
 }
 
+// By the alphabet: nothing is urgent there, a client is looked for by name.
+function archiveView(s: State, now: Time, options: PanelOptions, deps: PanelDeps): ArchiveView {
+  const alphabet = new Intl.Collator(deps.locale);
+  const rows = archivedRows(s, now, options)
+    .map((r) => ({ key: r.client, alias: r.alias, hasDebt: r.debt > 0, debt: r.debt }))
+    .sort((a, b) => alphabet.compare(a.alias, b.alias));
+  return { isShown: rows.length > 0, count: rows.length, rows };
+}
+
 // resetTools of the page: root holds the panel.
 export function resetTools(root: ParentNode): void {
   for (const input of root.querySelectorAll<HTMLInputElement>("#panel-tools input")) {
@@ -194,6 +220,7 @@ export function panelScreen(deps: PanelDeps): PanelScreen {
     deps.show({
       rows: shown,
       checks: checksView(state, deps),
+      archive: archiveView(state, now, options, deps),
       hasTools,
       isEmpty: rows.length === 0,
       isEmptyFilter: rows.length > 0 && shown.length === 0,

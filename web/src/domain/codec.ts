@@ -4,7 +4,7 @@
 import { type CalendarDate, calendarDate, type DateError } from "./date.brand.ts";
 import { type Hlc, hlc } from "./hlc.brand.ts";
 import type { IdError } from "./ids.brand.ts";
-import type { Actor, JournalEvent, ReceiptStatus, Source } from "./journal.ts";
+import type { Actor, ClientStatus, JournalEvent, ReceiptStatus, Source } from "./journal.ts";
 import { MAX_SUM, type Money, money } from "./money.brand.ts";
 import { err, ok, type Result } from "./result.ts";
 import { checkAlias, checkNotes, type TextError } from "./text.ts";
@@ -144,8 +144,11 @@ const RECEIPT_STATUSES: Choices<ReceiptStatus> = {
   issued: "issued",
 };
 
+const CLIENT_STATUSES: Choices<ClientStatus> = { active: "active", archived: "archived" };
+
 const EVENT_TYPES: Choices<JournalEvent["type"]> = {
   "client.created": "client.created",
+  "client.changed": "client.changed",
   "block.created": "block.created",
   "lesson.created": "lesson.created",
   "lesson.completed": "lesson.completed",
@@ -179,6 +182,10 @@ export function readSource(value: unknown): Result<Source, DecodeError> {
 
 export function readReceiptStatus(value: unknown): Result<ReceiptStatus, DecodeError> {
   return readChoice(value, RECEIPT_STATUSES);
+}
+
+export function readClientStatus(value: unknown): Result<ClientStatus, DecodeError> {
+  return readChoice(value, CLIENT_STATUSES);
 }
 
 // A kind outside the list is an error of its own: an event of a newer version,

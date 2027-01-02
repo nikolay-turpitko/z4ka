@@ -2,6 +2,7 @@
 // lessons. Days are calendar dates of the
 // caller's time zone, the day of a lesson is the day of its start, «сегодня»
 // and «завтра» are always there, other days only with lessons.
+import { isTakenOff } from "./archive.ts";
 import type { State } from "./fold.ts";
 import type { EventId, LessonId } from "./ids.brand.ts";
 import { PANEL_DEFAULTS } from "./panel.ts";
@@ -58,9 +59,9 @@ export function scheduleDays(
   const byDate = new Map<string, ScheduleLesson[]>();
   for (const l of state.lessons.values()) {
     // A lesson of a client the state does not know (the creation was voided)
-    // is skipped, as on the panel.
+    // is skipped, as on the panel; so is one the archive takes off.
     const client = state.clients.get(l.client);
-    if (client === undefined) {
+    if (client === undefined || isTakenOff(client, l.startsAt, now)) {
       continue;
     }
     const date = dateOf(l.startsAt);

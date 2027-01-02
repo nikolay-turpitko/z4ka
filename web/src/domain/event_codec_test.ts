@@ -49,6 +49,7 @@ const PART: Required<PaymentPart> = part(1, 300_000, 2);
 
 const DATA: { readonly [K in Kind]: DataOf<K> } = {
   "client.created": { id: client(1), alias: "Мощный лев 🦁", notes: 'ячейка 5\n\t«5» \\ "' },
+  "client.changed": { client_id: client(1), status: "archived" },
   "block.created": {
     id: block(1),
     client_id: client(1),
@@ -326,6 +327,7 @@ const BAD_DATA: { readonly [K in Kind]: Readonly<Record<string, readonly Bad[]>>
     ],
     notes: BAD_NOTE,
   },
+  "client.changed": { client_id: BAD_ID, status: [["Archived", CHOICE]] },
   "block.created": {
     id: BAD_ID,
     client_id: BAD_ID,

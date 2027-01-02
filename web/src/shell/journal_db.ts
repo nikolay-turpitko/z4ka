@@ -3,16 +3,17 @@
 //
 // - One database for everything (src/shell/base.ts): the master's clients and
 //   the example's; «Стереть все данные» deletes it whole.
-// - Schema version 3: "meta" (key "k") holds the device of this copy of the
+// - Schema version 4: "meta" (key "k") holds the device of this copy of the
 //   storage, {k: "device", v: DeviceId}, made once in the transaction that
 //   creates the database. "events" (key "e.id") holds {c, k?, e}: the event
 //   `e` as it is, its owner `c` (a client id, "" — none yet: ownersOf) and,
 //   for a lesson or a payment it creates, its id `k`; indexes "devseq" on
 //   [e.dev, e.seq] (unique), "at" on e.at, "owner" on c, "made" on k.
 //   "clients" (key "client") holds the state by client: one ClientPart each
-//   (src/domain/parts.ts). Version 2 has the same stores, but its parts lack
-//   the events of the blocks and the payments: the upgrade makes the state
-//   again from the journal and keeps the rest. Version 1 had no state: its
+//   (src/domain/parts.ts). Versions 2 and 3 have the same stores, but the
+//   parts of 2 lack the events of the blocks and the payments, and those of 3
+//   the status of the client: the upgrade makes the state again from the
+//   journal and keeps the rest. Version 1 had no state: its
 //   stores are dropped and the base starts empty (its data was made up).
 // - A batch is written in one transaction, durability "strict": all or
 //   nothing; a known id or a taken (dev, seq) refuses all of it. In the same
@@ -55,7 +56,7 @@ import {
   touched,
 } from "./store.ts";
 
-export const SCHEMA_VERSION = 3;
+export const SCHEMA_VERSION = 4;
 
 const META = "meta";
 const EVENTS = "events";
@@ -193,7 +194,7 @@ function connect(name: string, newDeviceId: () => DeviceId): Promise<IDBDatabase
       events.createIndex(OWNER, "c");
       events.createIndex(MADE, "k");
       db.createObjectStore(CLIENTS, { keyPath: "client" });
-    } else if (e.oldVersion < 3) {
+    } else if (e.oldVersion < SCHEMA_VERSION) {
       upgrading = upgradeState(req.transaction);
       // A failure aborts the upgrade: the open fails and the base stays as
       // it was; the error itself is thrown below.

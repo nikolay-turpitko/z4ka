@@ -781,3 +781,48 @@ test("panel: a block not paid yet waits for its payment, in words and with «О�
   assertEquals(awaiting(row(root, "Сова")), false, "paid");
   assertEquals(shown(action(row(root, "Сова"), "action.payment")), false);
 });
+
+test("panel: the archive is a folded line under the list, by the alphabet, out of the search", async (root) => {
+  const j = journal();
+  for (const [i, alias] of [...MORE, "Ёж", "Жук", "Зебра", "Ибис"].entries()) {
+    j.client(1 + i, alias);
+  }
+  const line = () => root.querySelector("#panel .archive");
+  const archive = () =>
+    [...root.querySelectorAll("[data-list='panel.archive.rows'] [data-field=alias]")].map(
+      (b) => b.textContent,
+    );
+  const store = memoryStore(j.events);
+  const panel = await mount(root, store);
+  assertEquals(shown(line()), false, "no archive, no line");
+  const before = j.events.length;
+  j.clientChanged(7, "archived");
+  j.clientChanged(8, "archived");
+  j.clientChanged(2, "archived");
+  for (const e of j.events.slice(before)) {
+    await store.append([e]);
+  }
+  await panel.refresh();
+  assertEquals(shown(line()), true);
+  assertEquals(line()?.hasAttribute("open"), false, "folded");
+  assertEquals(line()?.querySelector("[data-field='panel.archive.count']")?.textContent, "3");
+  assertEquals(archive(), ["Бобр", "Ёж", "Журавль"]);
+  assertEquals(aliases(root).length, 8, "out of the list");
+  assertEquals(shown(root.querySelector("#panel-tools")), false, "and out of its count");
+});
+
+test("panel: a payment of a client in the archive still waits for its receipt", async (root) => {
+  const j = journal();
+  j.client(1, "Лев");
+  j.block(1, 1, 5, T0, { price: 500_000 });
+  j.paid(1, 1, 1, 5, { amount: 500_000, receipt: "pending" });
+  j.clientChanged(1, "archived");
+  await mount(root, memoryStore(j.events));
+  assertEquals(
+    [...root.querySelectorAll("[data-list='panel.checks.rows'] [data-field=alias]")].map(
+      (b) => b.textContent,
+    ),
+    ["Лев"],
+  );
+  assertEquals(note(root, "panel.empty"), true, "nobody in work");
+});

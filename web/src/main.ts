@@ -320,6 +320,23 @@ const onVoided = {
   block: blockRemoved === null ? () => undefined : notice(blockRemoved),
 };
 
+// A client put in the archive, or taken back, in the card.
+const archivedNotice = document.getElementById("archived");
+const restoredNotice = document.getElementById("restored");
+const onArchived = archivedNotice === null ? () => undefined : notice(archivedNotice);
+const onRestored = restoredNotice === null ? () => undefined : notice(restoredNotice);
+
+// Opens a question of the card, a dialog of its own.
+function ask(id: string): void {
+  const question = document.getElementById(id);
+  if (!(question instanceof HTMLDialogElement)) {
+    throw new Error(`ask: no dialog #${id}`);
+  }
+  if (!question.open) {
+    question.showModal();
+  }
+}
+
 const panel = panelScreen({
   store,
   writes,
@@ -440,15 +457,9 @@ const card = clientCardScreen({
   openPayment: (client, start) => payment.open(client, start),
   newLesson: (client) => lessonNew.openFor(client),
   onUnmarked,
-  askVoidPayment: () => {
-    const question = document.getElementById("void-payment");
-    if (!(question instanceof HTMLDialogElement)) {
-      throw new Error("askVoidPayment: no dialog #void-payment");
-    }
-    if (!question.open) {
-      question.showModal();
-    }
-  },
+  askVoidPayment: () => ask("void-payment"),
+  askArchive: () => ask("archive-client"),
+  onArchived: (isArchived) => (isArchived ? onArchived() : onRestored()),
   onVoided: (what) => onVoided[what](),
   onChanged: async () => {
     await panel.refresh();

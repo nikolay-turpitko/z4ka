@@ -1,7 +1,8 @@
 // Booking for the lesson form: the default start time, clashes and the order
 // of clients by recency. A lesson occupies [startsAt, startsAt +
 // duration minutes), the end is not included; half hours are UTC.
-import type { ClientState, State } from "./fold.ts";
+import { isArchived, isTakenOff } from "./archive.ts";
+import type { ClientState, LessonState, State } from "./fold.ts";
 import { type EventKey, eventOrder } from "./journal.ts";
 import { err, type Result } from "./result.ts";
 import { type Time, time } from "./time.brand.ts";
@@ -52,7 +53,16 @@ export function nextFreeSlot(
   return slot;
 }
 
-// All clients, the most recent first: by the client's last journal event in
+// The lessons that take their time: all but those the archive of their client
+// took off the schedule.
+export function busyLessons(state: State, now: Time): readonly LessonState[] {
+  return [...state.lessons.values()].filter((l) => {
+    const client = state.clients.get(l.client);
+    return client === undefined || !isTakenOff(client, l.startsAt, now);
+  });
+}
+
+// All clients but those in the archive, the most recent first: by the client's last journal event in
 // `eventOrder` (State.recent). A voided event still counts: the master did
 // work with that client; a void itself does not. A client the state does not
 // know (its creation was voided) is left out; one with no event goes last, by
@@ -61,6 +71,9 @@ export function clientsByRecency(state: State): readonly ClientState[] {
   const dated: { readonly client: ClientState; readonly event: EventKey }[] = [];
   const undated: ClientState[] = [];
   for (const client of state.clients.values()) {
+    if (isArchived(client)) {
+      continue;
+    }
     const event = state.recent.get(client.id);
     if (event === undefined) {
       undated.push(client);

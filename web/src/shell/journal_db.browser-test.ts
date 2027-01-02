@@ -392,42 +392,45 @@ test("journal db: a base of version 1 starts again empty, with a new device", as
   });
 });
 
-// The schema of version 2 is the same but for what the parts hold: a part
-// without the events of its blocks and payments is made again from the journal.
-test("journal db: a base of version 2 keeps its journal and its device, the state is made again", async () => {
-  await withDb(async (name) => {
-    const j = journal();
-    j.client(1, "Лань");
-    j.block(1, 1, 5, T0);
-    j.paid(1, 1, 1, 5);
-    const req = indexedDB.open(name, 2);
-    req.onupgradeneeded = () => {
-      const db = req.result;
-      db.createObjectStore("meta", { keyPath: "k" }).put({ k: "device", v: fixedDevice(5)() });
-      const events = db.createObjectStore("events", { keyPath: "e.id" });
-      events.createIndex("devseq", ["e.dev", "e.seq"], { unique: true });
-      events.createIndex("at", "e.at");
-      events.createIndex("owner", "c");
-      events.createIndex("made", "k");
-      const owner = client(1);
-      for (const e of j.events) {
-        events.put({ c: owner, ...(e.type === "payment.recorded" ? { k: e.data.id } : {}), e });
-      }
-      const stale = { client: owner, recent: null, clients: [], blocks: [], lessons: [] };
-      db.createObjectStore("clients", { keyPath: "client" }).put({ ...stale, payments: [] });
-    };
-    const old = await new Promise<IDBDatabase>((resolve, reject) => {
-      req.onsuccess = () => resolve(req.result);
-      req.onerror = () => reject(req.error);
+// The schema of versions 2 and 3 is the same but for what the parts hold: a
+// part without the events of its blocks and payments, or without the status of
+// its client, is made again from the journal.
+for (const version of [2, 3]) {
+  test(`journal db: a base of version ${version} keeps its journal and its device, the state is made again`, async () => {
+    await withDb(async (name) => {
+      const j = journal();
+      j.client(1, "Лань");
+      j.block(1, 1, 5, T0);
+      j.paid(1, 1, 1, 5);
+      const req = indexedDB.open(name, version);
+      req.onupgradeneeded = () => {
+        const db = req.result;
+        db.createObjectStore("meta", { keyPath: "k" }).put({ k: "device", v: fixedDevice(5)() });
+        const events = db.createObjectStore("events", { keyPath: "e.id" });
+        events.createIndex("devseq", ["e.dev", "e.seq"], { unique: true });
+        events.createIndex("at", "e.at");
+        events.createIndex("owner", "c");
+        events.createIndex("made", "k");
+        const owner = client(1);
+        for (const e of j.events) {
+          events.put({ c: owner, ...(e.type === "payment.recorded" ? { k: e.data.id } : {}), e });
+        }
+        const stale = { client: owner, recent: null, clients: [], blocks: [], lessons: [] };
+        db.createObjectStore("clients", { keyPath: "client" }).put({ ...stale, payments: [] });
+      };
+      const old = await new Promise<IDBDatabase>((resolve, reject) => {
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+      old.close();
+      const now = await open(name);
+      assertEquals(now.device, fixedDevice(5)());
+      assertEquals((await now.store.all()).length, 3);
+      assertEquals(listed(await now.store.state()), listed(fold(j.events)));
+      now.close();
     });
-    old.close();
-    const now = await open(name);
-    assertEquals(now.device, fixedDevice(5)());
-    assertEquals((await now.store.all()).length, 3);
-    assertEquals(listed(await now.store.state()), listed(fold(j.events)));
-    now.close();
   });
-});
+}
 
 test("journal db: an upgrade over a journal that does not read fails and leaves the base as it was", async () => {
   await withDb(async (name) => {
