@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Launcher label; the page title comes from the web catalog. -->
-    <string name="app_name">z4ka</string>
+    <!-- Launcher label: app.name of the web catalog. -->
+    <string name="app_name">Зачётка</string>
 </resources>

@@ -681,7 +681,7 @@ test("panel: two quick «Чек есть» are both written", async (root) => {
 test("panel: «Отметить все» marks every payment in one record and the line goes", async (root) => {
   const { store, writes } = counting(memoryStore(receipts()));
   await mount(root, store);
-  const all = checksLine(root).querySelector('[data-t="panel.checks.all"]');
+  const all = checksLine(root).querySelector('[data-action="markAllReceipts"]');
   if (!(all instanceof HTMLButtonElement)) {
     throw new Error("no «Отметить все»");
   }

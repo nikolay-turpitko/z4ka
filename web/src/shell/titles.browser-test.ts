@@ -45,3 +45,61 @@ test("titles: a form in steps names itself first, then the step, in its title", 
   ]);
   assertEquals(pageDocument().querySelectorAll('[data-t^="step."]:not(h1 *)').length, 0);
 });
+
+// The icon before the title is the one of the button that opens the screen.
+test("titles: every screen and every question has its icon", () => {
+  const page = pageDocument();
+  const icon = (el: Element | null | undefined) => el?.querySelector("use")?.getAttribute("href");
+  const screens = [...page.querySelectorAll(".screen")].map((s) => {
+    const before = s.querySelector("h1")?.previousElementSibling;
+    return [s.id, before?.matches("i.title-icon") ? icon(before) : "none"];
+  });
+  assertEquals(Object.fromEntries(screens), {
+    panel: "#i-users",
+    schedule: "#i-calendar",
+    client: "#i-user",
+    payment: "#i-coin",
+    series: "#i-calendar-plus",
+    "series-when": "#i-calendar-plus",
+    "series-period": "#i-calendar-plus",
+    start: "#i-dumbbell",
+    settings: "#i-gear",
+    "client-new": "#i-user-plus",
+    "lesson-new": "#i-calendar-plus",
+  });
+  const questions = [...page.querySelectorAll("dialog")].map((d) => [
+    d.id,
+    icon(d.querySelector("form > i.title-icon:first-child")),
+  ]);
+  assertEquals(Object.fromEntries(questions), {
+    confirm: "#i-alert",
+    "void-payment": "#i-coin",
+    "archive-client": "#i-archive",
+  });
+});
+
+// Templates hold their rows apart from the page: look into them too.
+function everywhere(root: ParentNode, selector: string): Element[] {
+  return [
+    ...root.querySelectorAll(selector),
+    ...[...root.querySelectorAll("template")].flatMap((t) => everywhere(t.content, selector)),
+  ];
+}
+
+test("folds: everything that folds ends in the arrow that turns when open", () => {
+  const folds = everywhere(pageDocument(), "details:not(.filter) > summary");
+  assertEquals(folds.length, 6, "receipts, archive, blocks, payments, past blocks and their rows");
+  for (const summary of folds) {
+    const last = summary.lastElementChild;
+    const where = summary.textContent ?? "";
+    assertEquals(last?.matches("i.fold"), true, where);
+    assertEquals(last?.querySelector("use")?.getAttribute("href"), "#i-chevron", where);
+  }
+});
+
+test("buttons: a button with words has an icon, but the chips and the answers of a question", () => {
+  const bare = everywhere(pageDocument(), "button:not(.chip, dialog button)")
+    .filter((b) => b.querySelector("i") === null)
+    .map((b) => b.getAttribute("data-action"));
+  assertEquals(bare, []);
+});

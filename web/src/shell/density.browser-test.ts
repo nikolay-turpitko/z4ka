@@ -320,3 +320,58 @@ test("panel: «Состоялось» that is on is filled, the one to press is 
   assertEquals(fill("markClientHeld"), "rgba(0, 0, 0, 0)");
   assertEquals(fill("unmarkClientHeld") === "rgba(0, 0, 0, 0)", false);
 });
+
+test("panel rows: the actions stand at the name's level, the badge and the next lesson in one line under it", async (root) => {
+  const doc = await phone(root);
+  const li = one(doc, '#panel ul.list[data-list="panel.rows"] > li');
+  for (const chip of [...li.querySelectorAll(".chip")].slice(1)) {
+    chip.remove();
+  }
+  for (const el of li.querySelectorAll('.awaiting, [data-hide="hasNext"], .row-action.held')) {
+    el.remove();
+  }
+  oneIn(li, "b").textContent = "Очень длинное имя клиента, которое не помещается";
+  oneIn(li, '[data-field="next"]').textContent = "пн 12:00";
+  const middle = (el: Element): number => {
+    const r = el.getBoundingClientRect();
+    return (r.top + r.bottom) / 2;
+  };
+  for (const look of ["", "size-small density-compact"]) {
+    doc.documentElement.className = look;
+    const name = oneIn(li, "b");
+    const chip = oneIn(li, ".chip");
+    const next = oneIn(li, '[data-field="next"]');
+    for (const button of li.querySelectorAll(".row-action")) {
+      assertEquals(Math.abs(middle(button) - middle(name)) <= 1, true, `${look}: a button's level`);
+    }
+    const nameBox = name.getBoundingClientRect();
+    assertEquals(chip.getBoundingClientRect().top >= nameBox.bottom - 1, true, `${look}: under`);
+    assertEquals(Math.abs(middle(chip) - middle(next)) <= 2, true, `${look}: one line`);
+    // The long name ends before the first button, and the button gets the touch.
+    const first = oneIn(li, ".row-action").getBoundingClientRect();
+    const view = doc.defaultView;
+    const text = nameBox.right - px(view?.getComputedStyle(name).paddingInlineEnd ?? "");
+    assertEquals(text <= first.left + 1, true, `${look}: the name stops at the buttons`);
+    const hit = doc.elementFromPoint(first.left + first.width / 2, first.top + first.height / 2);
+    assertEquals(hit?.closest("button")?.getAttribute("data-action"), "markClientHeld", look);
+  }
+});
+
+test("folding rows: the whole row is the touch area, and its words do not move when it opens", async (root) => {
+  const doc = await phone(root);
+  for (const list of ["client.blocks", "client.payments"]) {
+    const li = cardRow(doc, list);
+    const summary = oneIn(li, "summary");
+    for (const look of ["", "density-compact"]) {
+      doc.documentElement.className = look;
+      const fold = oneIn(li, "details");
+      fold.removeAttribute("open");
+      const row = li.getBoundingClientRect();
+      const touch = summary.getBoundingClientRect();
+      assertEquals([touch.width, touch.height], [row.width, row.height], `${list} ${look}`);
+      const left = oneIn(summary, ".max").getBoundingClientRect().left;
+      fold.setAttribute("open", "");
+      assertEquals(oneIn(summary, ".max").getBoundingClientRect().left, left, `${list} ${look}`);
+    }
+  }
+});

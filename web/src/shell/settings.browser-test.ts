@@ -117,7 +117,14 @@ test("settings: three color choices in one group after the theme, «Фиолет
   mount(root);
   assertEquals(
     [...root.querySelectorAll("#settings fieldset > legend")].map((l) => l.getAttribute("data-t")),
-    ["settings.theme", "settings.color", "settings.size", "settings.density", "settings.data"],
+    [
+      "settings.theme",
+      "settings.color",
+      "settings.size",
+      "settings.density",
+      "settings.data",
+      "settings.about",
+    ],
     "the colour right after the theme",
   );
   const all = radios(root, "settings.color");
@@ -158,7 +165,14 @@ test("settings: three size choices in one group after the theme, «Крупны�
   mount(root);
   assertEquals(
     [...root.querySelectorAll("#settings fieldset > legend")].map((l) => l.getAttribute("data-t")),
-    ["settings.theme", "settings.color", "settings.size", "settings.density", "settings.data"],
+    [
+      "settings.theme",
+      "settings.color",
+      "settings.size",
+      "settings.density",
+      "settings.data",
+      "settings.about",
+    ],
     "the colour right after the theme, the size and the density after it",
   );
   const all = radios(root, "settings.size");
@@ -199,7 +213,14 @@ test("settings: two density choices in one group after the size, «Обычна�
   mount(root);
   assertEquals(
     [...root.querySelectorAll("#settings fieldset > legend")].map((l) => l.getAttribute("data-t")),
-    ["settings.theme", "settings.color", "settings.size", "settings.density", "settings.data"],
+    [
+      "settings.theme",
+      "settings.color",
+      "settings.size",
+      "settings.density",
+      "settings.data",
+      "settings.about",
+    ],
     "the density right after the size",
   );
   const all = radios(root, "settings.density");
@@ -247,7 +268,7 @@ function shownData(guard: StorageGuard): string[] {
       eraseData: () => undefined,
     },
   });
-  ui.render({ settings: settingsView(guard) });
+  ui.render({ settings: settingsView(guard, "test") });
   const keys = [
     "settings.persisted",
     "settings.notPersisted",
@@ -268,6 +289,25 @@ test("settings: «Данные» names the storage state, one line of four, and 
   assertEquals(shownData("not-persisted"), ["settings.notPersisted", "settings.erase"]);
   assertEquals(shownData("unknown"), ["settings.persistUnknown", "settings.erase"]);
   assertEquals(shownData("app"), ["settings.inApp", "settings.erase"]);
+});
+
+test("settings: the version of the build reads in full under «О приложении»", (root) => {
+  root.append(pageElement("settings"), pageElement("confirm"));
+  const ui = connect(root, {
+    catalog: catalogOf(ru),
+    actions: {
+      setTheme: () => undefined,
+      setColor: () => undefined,
+      setSize: () => undefined,
+      setDensity: () => undefined,
+      eraseData: () => undefined,
+    },
+  });
+  ui.render({ settings: settingsView("app", "0.5, 02.01.2027, e2306b76e4") });
+  const about = root.querySelector('legend[data-t="settings.about"]')?.closest("fieldset");
+  assertEquals(about?.querySelector("legend")?.textContent, "О приложении");
+  assertEquals(about?.querySelector("p")?.textContent, "Версия 0.5, 02.01.2027, e2306b76e4");
+  ui.disconnect();
 });
 
 function control(root: HTMLElement, key: string): HTMLButtonElement {
@@ -328,7 +368,7 @@ test("settings: «Стереть все данные» asks; «Нет» keeps th
         },
       },
     });
-    ui.render({ settings: settingsView("persisted") });
+    ui.render({ settings: settingsView("persisted", "test") });
     const dialog = root.querySelector("dialog");
     control(root, "settings.erase").click();
     await until(() => dialog?.open === true, "the question");
@@ -365,7 +405,7 @@ test("settings: the color group reads «Цвет» — «Фиолетовый»,
       eraseData: () => undefined,
     },
   });
-  ui.render({ settings: settingsView("persisted") });
+  ui.render({ settings: settingsView("persisted", "test") });
   const legend = root.querySelector('#settings legend[data-t="settings.color"]');
   assertEquals(legend?.textContent, "Цвет", "the legend");
   assertEquals(

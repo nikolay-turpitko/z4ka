@@ -1,5 +1,5 @@
-// What the page shows of its storage: the «Данные» part of the settings and
-// the first move on the empty start.
+// What the page shows of its storage and of itself: the «Данные» and
+// «О приложении» parts of the settings, and the first move on the empty start.
 import type { StorageGuard } from "./persist.ts";
 
 // One line on the storage of four; «Стереть все данные» is always there.
@@ -8,14 +8,16 @@ export type SettingsView = {
   readonly isNotPersisted: boolean;
   readonly isPersistUnknown: boolean;
   readonly isInApp: boolean;
+  readonly version: string;
 };
 
-export function settingsView(guard: StorageGuard): SettingsView {
+export function settingsView(guard: StorageGuard, version: string): SettingsView {
   return {
     isPersisted: guard === "persisted",
     isNotPersisted: guard === "not-persisted",
     isPersistUnknown: guard === "unknown",
     isInApp: guard === "app",
+    version,
   };
 }
 

@@ -2,4 +2,6 @@
 <resources>
     <!-- The window's background in the dark theme (values-night/themes.xml). -->
     <color name="blank">#121212</color>
+    <!-- Behind the launcher icon. -->
+    <color name="launcher">#5B3FA8</color>
 </resources>

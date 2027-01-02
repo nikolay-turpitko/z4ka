@@ -208,6 +208,7 @@ export type MarkupView = {
     readonly isNotPersisted: boolean;
     readonly isPersistUnknown: boolean;
     readonly isPersisted: boolean;
+    readonly version: string | number;
   };
 };
 

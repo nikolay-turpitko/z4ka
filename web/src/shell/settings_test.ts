@@ -23,7 +23,7 @@ Deno.test("startMove: data on any other screen stays there", () => {
 });
 
 Deno.test("settingsView: the app's own storage shows its own line, no other", () => {
-  const v = settingsView("app");
+  const v = settingsView("app", "test");
   assertEquals(
     [v.isInApp, v.isPersisted, v.isNotPersisted, v.isPersistUnknown],
     [true, false, false, false],

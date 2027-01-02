@@ -20,8 +20,8 @@ vars:
   BIOME_LINT: .bin/biome lint --error-on-warnings
   DENO_TEST: .bin/deno test --no-check --no-config --no-lock --no-remote --no-npm --no-prompt
   # Build version, passed in explicitly (`go-task build APP_VERSION=...`); the
-  # code never reads VCS. `check` builds "dev"; `go-task dist` takes the Fossil
-  # checkout hash (fossil writes ~/.fossil, so it stays out of check).
+  # code never reads VCS. `check` builds "dev"; `go-task dist` takes the
+  # release number, the commit's date and hash (fossil writes ~/.fossil, so it stays out of check).
   APP_VERSION: dev
   # Output folder of `build`, replaced whole. Another folder keeps a second
   # build from racing dist/: `go-task build DIST=/abs/dir`.
@@ -220,10 +220,15 @@ tasks:
         --outfile={{.DIST}}/sw.js
 
   dist:
-    desc: "Release-style build: version = Fossil checkout hash (needs fossil; writes ~/.fossil)"
+    desc: "Release-style build: version = top number of ../CHANGELOG.md, date and hash of the Fossil checkout (needs fossil; writes ~/.fossil)"
     vars:
-      VERSION:
-        sh: fossil info | awk '/^checkout:/ {print substr($2, 1, 12)}'
+      # The date is the commit's, not the clock's: the same commit built twice
+      # gives the same files, and the site does not update for nothing.
+      NUMBER:
+        sh: awk '/^## 0\.[0-9]+$/ {print $2; exit}' ../CHANGELOG.md | grep .
+      BUILD:
+        sh: fossil info | awk '/^checkout:/ {split($3, d, "-"); print d[3] "." d[2] "." d[1] ", " substr($2, 1, 10)}' | grep .
+      VERSION: '{{.NUMBER}}, {{.BUILD}}'
     cmds:
       - task: build
         vars: {APP_VERSION: '{{.VERSION}}'}

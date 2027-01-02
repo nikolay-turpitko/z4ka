@@ -298,7 +298,7 @@ function draw(): void {
   }
   const view: MarkupView = {
     panel: panelView,
-    settings: settingsView(storageGuard),
+    settings: settingsView(storageGuard, __APP_VERSION__),
     clientNew: clientNewView,
     lessonNew: lessonNewView,
     schedule: scheduleView,
