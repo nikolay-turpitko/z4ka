@@ -291,6 +291,12 @@ html:has(> body > main > .screen.current.full-dialog) {
   font-size: 0.875rem;
   font-weight: 400;
 }
+#client-summary-title + .row {
+  flex-wrap: wrap;
+}
+#client .list > li > details > summary {
+  white-space: normal;
+}
 .notes {
   display: -webkit-box;
   -webkit-box-orient: vertical;
@@ -311,10 +317,12 @@ html:has(> body > main > .screen.current.full-dialog) {
   visibility: visible;
   transform: scale(1) translateY(100%);
 }
-.checks > summary {
+.checks > summary,
+.archive > summary {
   min-block-size: 3rem;
 }
-.checks[open] > summary svg {
+.checks[open] > summary svg,
+.archive[open] > summary > i:last-child > svg {
   rotate: 180deg;
 }
 .field > textarea:not([rows]) {
