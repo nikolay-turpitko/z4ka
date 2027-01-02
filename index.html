@@ -6,6 +6,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <title data-t="app.name"></title>
+  <link rel="icon" type="image/svg+xml" href="icon.svg">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="stylesheet" href="vendor/beercss/beer.min.css">
   <link rel="stylesheet" href="palette.css">
   <link rel="stylesheet" href="app.css">
@@ -13,35 +15,37 @@
 </head>
 <body>
   <svg class="icon-sprite" aria-hidden="true">
-    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 13 4 4L19 7"/></symbol>
-    <symbol id="i-coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M10.5 17V7h3a2.5 2.5 0 0 1 0 5H8.5M8.5 14.5h5"/></symbol>
-    <symbol id="i-calendar-check" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="m7.5 15 3 3 6-6"/></symbol>
-    <symbol id="i-receipt" viewBox="0 0 24 24"><path d="M5 3h14v18l-2.33-1.5-2.33 1.5L12 19.5 9.67 21l-2.34-1.5L5 21z"/><path d="M9 8h6M9 12h6M9 16h3"/></symbol>
-    <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6"/><path d="M16 4a4 4 0 0 1 0 8"/><path d="M18 15c2.5.5 4 2.5 4 6"/></symbol>
-    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3 2 21h20L12 3z"/><path d="M12 9v5"/><path d="M12 18h.01"/></symbol>
-    <symbol id="i-hourglass" viewBox="0 0 24 24"><path d="M5 3h14M5 21h14"/><path d="M7 3v2c0 3 5 5 5 7s-5 4-5 7v2"/><path d="M17 3v2c0 3-5 5-5 7s5 4 5 7v2"/></symbol>
-    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
-    <symbol id="i-dumbbell" viewBox="0 0 24 24"><path d="M7 12h10M7 5v14M17 5v14M2.5 8.5v7M21.5 8.5v7"/></symbol>
-    <symbol id="i-x" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6M15 9l-6 6"/></symbol>
-    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3"/><path d="M6 7l1 14h10l1-14"/><path d="M10 11v6M14 11v6"/></symbol>
-    <symbol id="i-archive" viewBox="0 0 24 24"><path d="M3 4h18v5H3zM5 9v11h14V9M10 13h4"/></symbol>
-    <symbol id="i-archive-up" viewBox="0 0 24 24"><path d="M3 4h18v5H3zM5 9v11h14V9M12 18v-6M9 15l3-3 3 3"/></symbol>
-    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></symbol>
-    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m16 16 4 4"/></symbol>
-    <symbol id="i-filter" viewBox="0 0 24 24"><path d="M4 5h16l-6 7v6l-4 2v-8L4 5z"/></symbol>
-    <symbol id="i-user-plus" viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6"/><path d="M19 7v6M16 10h6"/></symbol>
-    <symbol id="i-calendar-plus" viewBox="0 0 24 24"><path d="M13 21H3V5h18v7"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M19 15v7M15.5 18.5h7"/></symbol>
-    <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M10.1 5.3L10.3 2.3L13.7 2.3L13.9 5.3L15.5 5.9L17.7 4.0L20.0 6.3L18.1 8.5L18.7 10.1L21.7 10.3L21.7 13.7L18.7 13.9L18.1 15.5L20.0 17.7L17.7 20.0L15.5 18.1L13.9 18.7L13.7 21.7L10.3 21.7L10.1 18.7L8.5 18.1L6.3 20.0L4.0 17.7L5.9 15.5L5.3 13.9L2.3 13.7L2.3 10.3L5.3 10.1L5.9 8.5L4.0 6.3L6.3 4.0L8.5 5.9z"/></symbol>
-    <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16"/><path d="M3 10h18M8 3v4M16 3v4M7 14h10M7 17.5h6"/></symbol>
-    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
-    <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="M19 12H5m6-6-6 6 6 6"/></symbol>
-    <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
-    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-check" viewBox="0 -960 960 960"><path d="m382-354 339-339q12-12 28-12t28 12q12 12 12 28.5T777-636L410-268q-12 12-28 12t-28-12L182-440q-12-12-11.5-28.5T183-497q12-12 28.5-12t28.5 12l142 143Z"/></symbol>
+    <symbol id="i-coin" viewBox="0 -960 960 960"><path d="M480-80q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Zm0-80q134 0 227-93t93-227q0-134-93-227t-227-93q-134 0-227 93t-93 227q0 134 93 227t227 93Z"/><path transform="translate(480 -480) scale(.54) translate(-480 480)" d="M257-149v-53h-17q-26 0-44.5-18.5T177-265q0-26 18.5-44.5T240-328h17v-60h-17q-26 0-44.5-18.5T177-451q0-26 18.5-44.5T240-514h17v-297q0-26 18.5-44.5T320-874h220q101 0 172 71t71 172q0 101-71 172t-172 71H383v60h97q26 0 44.5 18.5T543-265q0 26-18.5 44.5T480-202h-97v53q0 26-18.5 44.5T320-86q-26 0-44.5-18.5T257-149Zm126-365h157q49 0 83-34t34-83q0-49-34-83t-83-34H383v234Z"/></symbol>
+    <symbol id="i-calendar-check" viewBox="0 -960 960 960"><path d="m438-342 139-139q12-12 29-12t29 12q12 12 12 29t-12 29L466-254q-12 12-28 12t-28-12l-85-85q-12-12-12-29t12-29q12-12 29-12t29 12l55 55ZM200-80q-33 0-56.5-23.5T120-160v-560q0-33 23.5-56.5T200-800h40v-40q0-17 11.5-28.5T280-880q17 0 28.5 11.5T320-840v40h320v-40q0-17 11.5-28.5T680-880q17 0 28.5 11.5T720-840v40h40q33 0 56.5 23.5T840-720v560q0 33-23.5 56.5T760-80H200Zm0-80h560v-400H200v400Zm0-480h560v-80H200v80Zm0 0v-80 80Z"/></symbol>
+    <symbol id="i-receipt" viewBox="0 -960 960 960"><path d="M240-80q-50 0-85-35t-35-85v-80q0-17 11.5-28.5T160-320h80v-536q0-7 6-9.5t11 2.5l29 29q6 6 14 6t14-6l32-32q6-6 14-6t14 6l32 32q6 6 14 6t14-6l32-32q6-6 14-6t14 6l32 32q6 6 14 6t14-6l32-32q6-6 14-6t14 6l32 32q6 6 14 6t14-6l32-32q6-6 14-6t14 6l32 32q6 6 14 6t14-6l29-29q5-5 11-2.5t6 9.5v656q0 50-35 85t-85 35H240Zm480-80q17 0 28.5-11.5T760-200v-560H320v440h320q17 0 28.5 11.5T680-280v80q0 17 11.5 28.5T720-160ZM400-680h160q17 0 28.5 11.5T600-640q0 17-11.5 28.5T560-600H400q-17 0-28.5-11.5T360-640q0-17 11.5-28.5T400-680Zm0 120h160q17 0 28.5 11.5T600-520q0 17-11.5 28.5T560-480H400q-17 0-28.5-11.5T360-520q0-17 11.5-28.5T400-560Zm280-40q-17 0-28.5-11.5T640-640q0-17 11.5-28.5T680-680q17 0 28.5 11.5T720-640q0 17-11.5 28.5T680-600Zm0 120q-17 0-28.5-11.5T640-520q0-17 11.5-28.5T680-560q17 0 28.5 11.5T720-520q0 17-11.5 28.5T680-480ZM240-160h360v-80H200v40q0 17 11.5 28.5T240-160Zm-40 0v-80 80Z"/></symbol>
+    <symbol id="i-users" viewBox="0 -960 960 960"><path d="M40-272q0-34 17.5-62.5T104-378q62-31 126-46.5T360-440q66 0 130 15.5T616-378q29 15 46.5 43.5T680-272v32q0 33-23.5 56.5T600-160H120q-33 0-56.5-23.5T40-240v-32Zm800 112H738q11-18 16.5-38.5T760-240v-40q0-44-24.5-84.5T666-434q51 6 96 20.5t84 35.5q36 20 55 44.5t19 53.5v40q0 33-23.5 56.5T840-160ZM360-480q-66 0-113-47t-47-113q0-66 47-113t113-47q66 0 113 47t47 113q0 66-47 113t-113 47Zm400-160q0 66-47 113t-113 47q-11 0-28-2.5t-28-5.5q27-32 41.5-71t14.5-81q0-42-14.5-81T544-792q14-5 28-6.5t28-1.5q66 0 113 47t47 113ZM120-240h480v-32q0-11-5.5-20T580-306q-54-27-109-40.5T360-360q-56 0-111 13.5T140-306q-9 5-14.5 14t-5.5 20v32Zm240-320q33 0 56.5-23.5T440-640q0-33-23.5-56.5T360-720q-33 0-56.5 23.5T280-640q0 33 23.5 56.5T360-560Zm0 320Zm0-400Z"/></symbol>
+    <symbol id="i-alert" viewBox="0 -960 960 960"><path d="M109-120q-11 0-20-5.5T75-140q-5-9-5.5-19.5T75-180l370-640q6-10 15.5-15t19.5-5q10 0 19.5 5t15.5 15l370 640q6 10 5.5 20.5T885-140q-5 9-14 14.5t-20 5.5H109Zm69-80h604L480-720 178-200Zm302-40q17 0 28.5-11.5T520-280q0-17-11.5-28.5T480-320q-17 0-28.5 11.5T440-280q0 17 11.5 28.5T480-240Zm0-120q17 0 28.5-11.5T520-400v-120q0-17-11.5-28.5T480-560q-17 0-28.5 11.5T440-520v120q0 17 11.5 28.5T480-360Zm0-100Z"/></symbol>
+    <symbol id="i-hourglass" viewBox="0 -960 960 960"><path d="M320-160h320v-120q0-66-47-113t-113-47q-66 0-113 47t-47 113v120ZM200-80q-17 0-28.5-11.5T160-120q0-17 11.5-28.5T200-160h40v-120q0-61 28.5-114.5T348-480q-51-32-79.5-85.5T240-680v-120h-40q-17 0-28.5-11.5T160-840q0-17 11.5-28.5T200-880h560q17 0 28.5 11.5T800-840q0 17-11.5 28.5T760-800h-40v120q0 61-28.5 114.5T612-480q51 32 79.5 85.5T720-280v120h40q17 0 28.5 11.5T800-120q0 17-11.5 28.5T760-80H200Z"/></symbol>
+    <symbol id="i-clock" viewBox="0 -960 960 960"><path d="M520-496v-144q0-17-11.5-28.5T480-680q-17 0-28.5 11.5T440-640v159q0 8 3 15.5t9 13.5l132 132q11 11 28 11t28-11q11-11 11-28t-11-28L520-496ZM480-80q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Zm0-400Zm0 320q133 0 226.5-93.5T800-480q0-133-93.5-226.5T480-800q-133 0-226.5 93.5T160-480q0 133 93.5 226.5T480-160Z"/></symbol>
+    <symbol id="i-dumbbell" viewBox="0 -960 960 960"><path d="M282-622 168-508q-11 11-27.5 11.5T112-508q-11-11-11.5-27.5T111-564l29-30-28-28q-12-12-12-28t12-28l56-56-29-30q-11-11-11-27.5t12-28.5q11-11 27.5-11.5T196-821l30 29 56-56q12-12 28-12t28 12l28 28 30-29q11-11 27.5-11t28.5 12q11 11 11 28t-11 28L338-678l340 340 114-114q11-11 27.5-11.5T848-452q11 11 11.5 27.5T849-396l-29 30 28 28q12 12 12 28t-12 28l-56 56 29 30q11 11 11 27.5T820-140q-11 11-27.5 11.5T764-139l-30-29-56 56q-12 12-28 12t-28-12l-28-28-30 29q-11 11-27.5 11T508-112q-11-11-11-28t11-28l114-114-340-340Z"/></symbol>
+    <symbol id="i-x" viewBox="0 -960 960 960"><path d="m480-424 116 116q11 11 28 11t28-11q11-11 11-28t-11-28L536-480l116-116q11-11 11-28t-11-28q-11-11-28-11t-28 11L480-536 364-652q-11-11-28-11t-28 11q-11 11-11 28t11 28l116 116-116 116q-11 11-11 28t11 28q11 11 28 11t28-11l116-116Zm0 344q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Zm0-80q134 0 227-93t93-227q0-134-93-227t-227-93q-134 0-227 93t-93 227q0 134 93 227t227 93Zm0-320Z"/></symbol>
+    <symbol id="i-trash" viewBox="0 -960 960 960"><path d="M280-120q-33 0-56.5-23.5T200-200v-520q-17 0-28.5-11.5T160-760q0-17 11.5-28.5T200-800h160q0-17 11.5-28.5T400-840h160q17 0 28.5 11.5T600-800h160q17 0 28.5 11.5T800-760q0 17-11.5 28.5T760-720v520q0 33-23.5 56.5T680-120H280Zm400-600H280v520h400v-520ZM400-280q17 0 28.5-11.5T440-320v-280q0-17-11.5-28.5T400-640q-17 0-28.5 11.5T360-600v280q0 17 11.5 28.5T400-280Zm160 0q17 0 28.5-11.5T600-320v-280q0-17-11.5-28.5T560-640q-17 0-28.5 11.5T520-600v280q0 17 11.5 28.5T560-280ZM280-720v520-520Z"/></symbol>
+    <symbol id="i-archive" viewBox="0 -960 960 960"><path d="M480-560q-17 0-28.5 11.5T440-520v128l-36-36q-11-11-28-11t-28 11q-11 11-11 28t11 28l104 104q12 12 28 12t28-12l104-104q11-11 11-28t-11-28q-11-11-28-11t-28 11l-36 36v-128q0-17-11.5-28.5T480-560Zm-280-80v440h560v-440H200Zm0 520q-33 0-56.5-23.5T120-200v-499q0-14 4.5-27t13.5-24l50-61q11-14 27.5-21.5T250-840h460q18 0 34.5 7.5T772-811l50 61q9 11 13.5 24t4.5 27v499q0 33-23.5 56.5T760-120H200Zm16-600h528l-34-40H250l-34 40Zm264 300Z"/></symbol>
+    <symbol id="i-archive-up" viewBox="0 -960 960 960"><path d="M480-253q17 0 28.5-11.5T520-293v-128l36 36q11 11 28 11t28-11q11-11 11-28t-11-28L508-544q-12-12-28-12t-28 12L348-441q-11 11-11 28t11 28q11 11 28 11t28-11l36-36v128q0 17 11.5 28.5T480-253ZM200-640v440h560v-440H200Zm0 520q-33 0-56.5-23.5T120-200v-499q0-14 4.5-27t13.5-24l50-61q11-14 27.5-21.5T250-840h460q18 0 34.5 7.5T772-811l50 61q9 11 13.5 24t4.5 27v499q0 33-23.5 56.5T760-120H200Zm16-600h528l-34-40H250l-34 40Zm264 300Z"/></symbol>
+    <symbol id="i-bell" viewBox="0 -960 960 960"><path d="M200-200q-17 0-28.5-11.5T160-240q0-17 11.5-28.5T200-280h40v-280q0-83 50-147.5T420-792v-28q0-25 17.5-42.5T480-880q25 0 42.5 17.5T540-820v28q80 20 130 84.5T720-560v280h40q17 0 28.5 11.5T800-240q0 17-11.5 28.5T760-200H200Zm280-300Zm0 420q-33 0-56.5-23.5T400-160h160q0 33-23.5 56.5T480-80ZM320-280h320v-280q0-66-47-113t-113-47q-66 0-113 47t-47 113v280Z"/></symbol>
+    <symbol id="i-search" viewBox="0 -960 960 960"><path d="M380-320q-109 0-184.5-75.5T120-580q0-109 75.5-184.5T380-840q109 0 184.5 75.5T640-580q0 44-14 83t-38 69l224 224q11 11 11 28t-11 28q-11 11-28 11t-28-11L532-372q-30 24-69 38t-83 14Zm0-80q75 0 127.5-52.5T560-580q0-75-52.5-127.5T380-760q-75 0-127.5 52.5T200-580q0 75 52.5 127.5T380-400Z"/></symbol>
+    <symbol id="i-filter" viewBox="0 -960 960 960"><path d="M440-160q-17 0-28.5-11.5T400-200v-240L168-736q-15-20-4.5-42t36.5-22h560q26 0 36.5 22t-4.5 42L560-440v240q0 17-11.5 28.5T520-160h-80Zm40-308 198-252H282l198 252Zm0 0Z"/></symbol>
+    <symbol id="i-user" viewBox="0 -960 960 960"><path d="M480-480q-66 0-113-47t-47-113q0-66 47-113t113-47q66 0 113 47t47 113q0 66-47 113t-113 47ZM160-240v-32q0-34 17.5-62.5T224-378q62-31 126-46.5T480-440q66 0 130 15.5T736-378q29 15 46.5 43.5T800-272v32q0 33-23.5 56.5T720-160H240q-33 0-56.5-23.5T160-240Zm80 0h480v-32q0-11-5.5-20T700-306q-54-27-109-40.5T480-360q-56 0-111 13.5T260-306q-9 5-14.5 14t-5.5 20v32Zm240-320q33 0 56.5-23.5T560-640q0-33-23.5-56.5T480-720q-33 0-56.5 23.5T400-640q0 33 23.5 56.5T480-560Zm0-80Zm0 400Z"/></symbol>
+    <symbol id="i-user-plus" viewBox="0 -960 960 960"><path d="M720-520h-80q-17 0-28.5-11.5T600-560q0-17 11.5-28.5T640-600h80v-80q0-17 11.5-28.5T760-720q17 0 28.5 11.5T800-680v80h80q17 0 28.5 11.5T920-560q0 17-11.5 28.5T880-520h-80v80q0 17-11.5 28.5T760-400q-17 0-28.5-11.5T720-440v-80Zm-360 40q-66 0-113-47t-47-113q0-66 47-113t113-47q66 0 113 47t47 113q0 66-47 113t-113 47ZM40-240v-32q0-34 17.5-62.5T104-378q62-31 126-46.5T360-440q66 0 130 15.5T616-378q29 15 46.5 43.5T680-272v32q0 33-23.5 56.5T600-160H120q-33 0-56.5-23.5T40-240Zm80 0h480v-32q0-11-5.5-20T580-306q-54-27-109-40.5T360-360q-56 0-111 13.5T140-306q-9 5-14.5 14t-5.5 20v32Zm240-320q33 0 56.5-23.5T440-640q0-33-23.5-56.5T360-720q-33 0-56.5 23.5T280-640q0 33 23.5 56.5T360-560Zm0-80Zm0 400Z"/></symbol>
+    <symbol id="i-calendar-plus" viewBox="0 -960 960 960"><path d="M680-200h-80q-17 0-28.5-11.5T560-240q0-17 11.5-28.5T600-280h80v-80q0-17 11.5-28.5T720-400q17 0 28.5 11.5T760-360v80h80q17 0 28.5 11.5T880-240q0 17-11.5 28.5T840-200h-80v80q0 17-11.5 28.5T720-80q-17 0-28.5-11.5T680-120v-80Zm-480 40q-33 0-56.5-23.5T120-240v-480q0-33 23.5-56.5T200-800h40v-40q0-17 11.5-28.5T280-880q17 0 28.5 11.5T320-840v40h240v-40q0-17 11.5-28.5T600-880q17 0 28.5 11.5T640-840v40h40q33 0 56.5 23.5T760-720v200q0 17-11.5 28.5T720-480q-17 0-28.5-11.5T680-520v-40H200v320h240q17 0 28.5 11.5T480-200q0 17-11.5 28.5T440-160H200Zm0-480h480v-80H200v80Zm0 0v-80 80Z"/></symbol>
+    <symbol id="i-gear" viewBox="0 -960 960 960"><path d="M433-80q-27 0-46.5-18T363-142l-9-66q-13-5-24.5-12T307-235l-62 26q-25 11-50 2t-39-32l-47-82q-14-23-8-49t27-43l53-40q-1-7-1-13.5v-27q0-6.5 1-13.5l-53-40q-21-17-27-43t8-49l47-82q14-23 39-32t50 2l62 26q11-8 23-15t24-12l9-66q4-26 23.5-44t46.5-18h94q27 0 46.5 18t23.5 44l9 66q13 5 24.5 12t22.5 15l62-26q25-11 50-2t39 32l47 82q14 23 8 49t-27 43l-53 40q1 7 1 13.5v27q0 6.5-2 13.5l53 40q21 17 27 43t-8 49l-48 82q-14 23-39 32t-50-2l-60-26q-11 8-23 15t-24 12l-9 66q-4 26-23.5 44T527-80h-94Zm7-80h79l14-106q31-8 57.5-23.5T639-327l99 41 39-68-86-65q5-14 7-29.5t2-31.5q0-16-2-31.5t-7-29.5l86-65-39-68-99 42q-22-23-48.5-38.5T533-694l-13-106h-79l-14 106q-31 8-57.5 23.5T321-633l-99-41-39 68 86 64q-5 15-7 30t-2 32q0 16 2 31t7 30l-86 65 39 68 99-42q22 23 48.5 38.5T427-266l13 106Zm42-180q58 0 99-41t41-99q0-58-41-99t-99-41q-59 0-99.5 41T342-480q0 58 40.5 99t99.5 41Zm-2-140Z"/></symbol>
+    <symbol id="i-calendar" viewBox="0 -960 960 960"><path d="M200-80q-33 0-56.5-23.5T120-160v-560q0-33 23.5-56.5T200-800h40v-40q0-17 11.5-28.5T280-880q17 0 28.5 11.5T320-840v40h320v-40q0-17 11.5-28.5T680-880q17 0 28.5 11.5T720-840v40h40q33 0 56.5 23.5T840-720v560q0 33-23.5 56.5T760-80H200Zm0-80h560v-400H200v400Zm0-480h560v-80H200v80Zm0 0v-80 80Zm280 240q-17 0-28.5-11.5T440-440q0-17 11.5-28.5T480-480q17 0 28.5 11.5T520-440q0 17-11.5 28.5T480-400Zm-160 0q-17 0-28.5-11.5T280-440q0-17 11.5-28.5T320-480q17 0 28.5 11.5T360-440q0 17-11.5 28.5T320-400Zm320 0q-17 0-28.5-11.5T600-440q0-17 11.5-28.5T640-480q17 0 28.5 11.5T680-440q0 17-11.5 28.5T640-400ZM480-240q-17 0-28.5-11.5T440-280q0-17 11.5-28.5T480-320q17 0 28.5 11.5T520-280q0 17-11.5 28.5T480-240Zm-160 0q-17 0-28.5-11.5T280-280q0-17 11.5-28.5T320-320q17 0 28.5 11.5T360-280q0 17-11.5 28.5T320-240Zm320 0q-17 0-28.5-11.5T600-280q0-17 11.5-28.5T640-320q17 0 28.5 11.5T680-280q0 17-11.5 28.5T640-240Z"/></symbol>
+    <symbol id="i-close" viewBox="0 -960 960 960"><path d="M480-424 284-228q-11 11-28 11t-28-11q-11-11-11-28t11-28l196-196-196-196q-11-11-11-28t11-28q11-11 28-11t28 11l196 196 196-196q11-11 28-11t28 11q11 11 11 28t-11 28L536-480l196 196q11 11 11 28t-11 28q-11 11-28 11t-28-11L480-424Z"/></symbol>
+    <symbol id="i-arrow-left" viewBox="0 -960 960 960"><path d="m313-440 196 196q12 12 11.5 28T508-188q-12 11-28 11.5T452-188L188-452q-6-6-8.5-13t-2.5-15q0-8 2.5-15t8.5-13l264-264q11-11 27.5-11t28.5 11q12 12 12 28.5T508-715L313-520h447q17 0 28.5 11.5T800-480q0 17-11.5 28.5T760-440H313Z"/></symbol>
+    <symbol id="i-arrow-right" viewBox="0 -960 960 960"><path d="M647-440H200q-17 0-28.5-11.5T160-480q0-17 11.5-28.5T200-520h447L451-716q-12-12-11.5-28t12.5-28q12-11 28-11.5t28 11.5l264 264q6 6 8.5 13t2.5 15q0 8-2.5 15t-8.5 13L508-188q-11 11-27.5 11T452-188q-12-12-12-28.5t12-28.5l195-195Z"/></symbol>
+    <symbol id="i-chevron" viewBox="0 -960 960 960"><path d="M480-361q-8 0-15-2.5t-13-8.5L268-556q-11-11-11-28t11-28q11-11 28-11t28 11l156 156 156-156q11-11 28-11t28 11q11 11 11 28t-11 28L508-372q-6 6-13 8.5t-15 2.5Z"/></symbol>
   </svg>
   <main class="responsive" data-cloak>
     <section id="panel" class="screen" aria-labelledby="panel-title">
       <header class="fixed screen-bar">
         <nav>
+          <i class="title-icon"><svg viewBox="0 0 24 24"><use href="#i-users"></use></svg></i>
           <h1 id="panel-title" class="screen-title max" data-t="panel.title"></h1>
         </nav>
       </header>
@@ -71,7 +75,7 @@
           <span data-t="panel.checks.title"></span>
           <span class="badge none" data-field="panel.checks.count"></span>
           <span class="max"></span>
-          <i><svg viewBox="0 0 24 24"><use href="#i-chevron"></use></svg></i>
+          <i class="fold"><svg viewBox="0 0 24 24"><use href="#i-chevron"></use></svg></i>
         </summary>
         <ul class="list" data-list="panel.checks.rows">
           <template data-key="key">
@@ -88,24 +92,24 @@
             </li>
           </template>
         </ul>
-        <p><button type="button" class="border" data-action="markAllReceipts" data-t="panel.checks.all"></button></p>
+        <p><button type="button" class="border" data-action="markAllReceipts"><i><svg viewBox="0 0 24 24"><use href="#i-receipt"></use></svg></i><span data-t="panel.checks.all"></span></button></p>
       </details>
 
       <h2 id="panel-list-title" class="visually-hidden" data-t="panel.list"></h2>
       <ul class="list" aria-labelledby="panel-list-title" data-list="panel.rows">
         <template data-key="key">
-          <li>
+          <li class="client-row">
             <a class="max" href="#client" data-action="openClient">
-              <span class="row tiny-space">
-                <b data-field="alias"></b>
+              <b data-field="alias"></b>
+              <span class="state">
                 <span class="chip small error" data-show="isUncharged"><i><svg viewBox="0 0 24 24"><use href="#i-alert"></use></svg></i><span data-t="panel.badge.debt"></span><span data-field="debt"></span></span>
                 <span class="chip small error" data-show="isOverdue"><i><svg viewBox="0 0 24 24"><use href="#i-alert"></use></svg></i><span data-t="panel.badge.debt"></span><span data-field="debt"></span></span>
                 <span class="chip small warning" data-show="isDebt"><i><svg viewBox="0 0 24 24"><use href="#i-hourglass"></use></svg></i><span data-t="panel.badge.debt"></span><span data-field="debt"></span></span>
                 <span class="chip small info" data-show="isEnded"><i><svg viewBox="0 0 24 24"><use href="#i-x"></use></svg></i><span data-t="panel.badge.ended"></span></span>
                 <span class="chip small warning" data-show="isLow"><i><svg viewBox="0 0 24 24"><use href="#i-dumbbell"></use></svg></i><span data-t="panel.badge.low"></span><span data-field="remaining"></span></span>
                 <span class="chip small ok" data-show="isOk"><i><svg viewBox="0 0 24 24"><use href="#i-dumbbell"></use></svg></i><span data-t="panel.badge.held"></span><span data-field="attended"></span><span data-t="panel.badge.of"></span><span data-field="purchased"></span></span>
+                <span class="small-text"><span class="awaiting" data-show="isAwaiting" data-t="panel.row.awaiting"></span> <span data-show="hasNext"><i class="tiny"><svg viewBox="0 0 24 24"><use href="#i-clock"></use></svg></i><span class="visually-hidden" data-t="panel.row.next"></span> <span data-field="next"></span></span><span data-hide="hasNext" data-t="panel.row.noNext"></span></span>
               </span>
-              <span class="small-text"><span class="awaiting" data-show="isAwaiting" data-t="panel.row.awaiting"></span> <span data-show="hasNext"><span data-hide="isAwaiting" data-t="panel.row.next"></span> <span data-field="next"></span></span><span data-hide="hasNext" data-t="panel.row.noNext"></span></span>
             </a>
             <button type="button" class="circle transparent row-action" data-action="markClientHeld" data-show="canHold">
               <i><svg viewBox="0 0 24 24"><use href="#i-calendar-check"></use></svg></i>
@@ -132,7 +136,7 @@
           <i><svg viewBox="0 0 24 24"><use href="#i-archive"></use></svg></i>
           <span><span data-t="panel.archive"></span> (<span data-field="panel.archive.count"></span>)</span>
           <span class="max"></span>
-          <i><svg viewBox="0 0 24 24"><use href="#i-chevron"></use></svg></i>
+          <i class="fold"><svg viewBox="0 0 24 24"><use href="#i-chevron"></use></svg></i>
         </summary>
         <ul class="list" data-list="panel.archive.rows">
           <template data-key="key">
@@ -149,6 +153,7 @@
     <section id="schedule" class="screen" aria-labelledby="schedule-title">
       <header class="fixed screen-bar">
         <nav>
+          <i class="title-icon"><svg viewBox="0 0 24 24"><use href="#i-calendar"></use></svg></i>
           <h1 id="schedule-title" class="screen-title max" data-t="schedule.title"></h1>
         </nav>
       </header>
@@ -183,6 +188,7 @@
       <header class="fixed screen-bar">
         <nav>
           <a class="button circle transparent" href="#panel" data-action="back"><i><svg viewBox="0 0 24 24"><use href="#i-arrow-left"></use></svg></i><span class="visually-hidden" data-t="nav.back"></span></a>
+          <i class="title-icon"><svg viewBox="0 0 24 24"><use href="#i-user"></use></svg></i>
           <h1 id="client-title" class="screen-title max" data-field="client.alias"></h1>
         </nav>
       </header>
@@ -237,7 +243,7 @@
           <template data-key="key">
             <li>
               <details>
-                <summary><span class="max"><b><span data-t="client.block"></span> <span data-field="purchased"></span></b> <span class="small-text"><span data-t="client.debtSep"></span> <span data-t="client.block.left"></span> <span data-field="left"></span></span> <span class="small-text" data-show="isUnpaid"><span data-t="client.debtSep"></span> <span data-t="client.block.unpaid"></span> <span data-field="unpaid"></span></span><span class="small-text" data-hide="isUnpaid"><span data-t="client.debtSep"></span> <span data-t="client.block.received"></span> <span data-field="received"></span></span></span></summary>
+                <summary><span class="max"><b><span data-t="client.block"></span> <span data-field="purchased"></span></b> <span class="small-text"><span data-t="client.debtSep"></span> <span data-t="client.block.left"></span> <span data-field="left"></span></span> <span class="small-text" data-show="isUnpaid"><span data-t="client.debtSep"></span> <span data-t="client.block.unpaid"></span> <span data-field="unpaid"></span></span><span class="small-text" data-hide="isUnpaid"><span data-t="client.debtSep"></span> <span data-t="client.block.received"></span> <span data-field="received"></span></span></span><i class="fold"><svg viewBox="0 0 24 24"><use href="#i-chevron"></use></svg></i></summary>
                 <dl class="grid padding">
                   <div class="s4"><dt class="small-text" data-t="client.purchased"></dt> <dd><b data-field="purchased"></b></dd></div>
                   <div class="s4"><dt class="small-text" data-t="client.attended"></dt> <dd><b data-field="attended"></b></dd></div>
@@ -246,7 +252,7 @@
                   <div class="s4"><dt class="small-text" data-t="client.received"></dt> <dd><b data-field="received"></b></dd></div>
                   <div class="s4"><dt class="small-text" data-t="client.price"></dt> <dd><b data-field="price"></b></dd></div>
                 </dl>
-                <p class="right-align" data-show="canRemove"><button type="button" class="border small" data-action="removeBlock" data-confirm="client.block.remove.confirm"><span data-t="client.block.remove"></span></button></p>
+                <p class="right-align" data-show="canRemove"><button type="button" class="border small" data-action="removeBlock" data-confirm="client.block.remove.confirm"><i><svg viewBox="0 0 24 24"><use href="#i-trash"></use></svg></i><span data-t="client.block.remove"></span></button></p>
               </details>
             </li>
           </template>
@@ -280,7 +286,7 @@
             </li>
           </template>
         </ul>
-        <button type="button" class="transparent small" data-action="showAllHistory" data-show="client.hasMoreHistory"><span data-t="client.history.all"></span> (<span data-field="client.historyTotal"></span>)</button>
+        <button type="button" class="transparent small" data-action="showAllHistory" data-show="client.hasMoreHistory"><i><svg viewBox="0 0 24 24"><use href="#i-chevron"></use></svg></i><span><span data-t="client.history.all"></span> (<span data-field="client.historyTotal"></span>)</span></button>
       </section>
 
       <section aria-labelledby="client-payments-title" data-show="client.hasPayments">
@@ -289,29 +295,29 @@
           <template data-key="key">
             <li>
               <details>
-                <summary><span class="max"><b data-field="total"></b> <span class="small-text"><span data-t="client.debtSep"></span> <span data-field="at"></span></span></span></summary>
+                <summary><span class="max"><b data-field="total"></b> <span class="small-text"><span data-t="client.debtSep"></span> <span data-field="at"></span></span></span><i class="fold"><svg viewBox="0 0 24 24"><use href="#i-chevron"></use></svg></i></summary>
                 <dl class="grid padding">
                   <div class="s6"><dt class="small-text" data-t="client.payment.lessons"></dt> <dd><b data-field="lessons"></b></dd></div>
                   <div class="s6" data-show="hasReceipt"><dt class="small-text" data-t="client.payment.receipt"></dt> <dd><b data-t="client.payment.receipt.issued"></b></dd></div>
                   <div class="s6" data-show="isReceiptPending"><dt class="small-text" data-t="client.payment.receipt"></dt> <dd><b data-t="client.payment.receipt.pending"></b></dd></div>
                 </dl>
-                <p class="right-align"><button type="button" class="border small" data-action="askVoidPayment"><span data-t="client.payment.void"></span></button></p>
+                <p class="right-align"><button type="button" class="border small" data-action="askVoidPayment"><i><svg viewBox="0 0 24 24"><use href="#i-trash"></use></svg></i><span data-t="client.payment.void"></span></button></p>
               </details>
             </li>
           </template>
         </ul>
-        <button type="button" class="transparent small" data-action="showAllPayments" data-show="client.hasMorePayments"><span data-t="client.history.all"></span> (<span data-field="client.paymentsTotal"></span>)</button>
+        <button type="button" class="transparent small" data-action="showAllPayments" data-show="client.hasMorePayments"><i><svg viewBox="0 0 24 24"><use href="#i-chevron"></use></svg></i><span><span data-t="client.history.all"></span> (<span data-field="client.paymentsTotal"></span>)</span></button>
       </section>
 
       <section aria-labelledby="client-blocks-past-title" data-show="client.hasPastBlocks">
         <h2 id="client-blocks-past-title" class="visually-hidden" data-t="client.blocksPast"></h2>
         <details data-attr-open="client.pastOpen" data-action="toggle:togglePast">
-          <summary class="h6"><span data-t="client.blocksPast"></span> (<span data-field="client.pastCount"></span>)</summary>
+          <summary class="row"><span class="h6 max"><span data-t="client.blocksPast"></span> (<span data-field="client.pastCount"></span>)</span><i class="fold"><svg viewBox="0 0 24 24"><use href="#i-chevron"></use></svg></i></summary>
           <ul class="list" data-list="client.pastBlocks">
           <template data-key="key">
             <li>
               <details>
-                <summary><span class="max"><b><span data-t="client.block"></span> <span data-field="purchased"></span></b> <span class="small-text"><span data-t="client.bought"></span> <span data-field="purchasedOn"></span></span></span></summary>
+                <summary><span class="max"><b><span data-t="client.block"></span> <span data-field="purchased"></span></b> <span class="small-text"><span data-t="client.bought"></span> <span data-field="purchasedOn"></span></span></span><i class="fold"><svg viewBox="0 0 24 24"><use href="#i-chevron"></use></svg></i></summary>
                 <dl class="grid padding">
                   <div class="s4"><dt class="small-text" data-t="client.purchased"></dt> <dd><b data-field="purchased"></b></dd></div>
                   <div class="s4"><dt class="small-text" data-t="client.attended"></dt> <dd><b data-field="attended"></b></dd></div>
@@ -332,6 +338,7 @@
       <header class="fixed screen-bar">
         <nav>
           <a class="button circle transparent" href="#panel" data-action="back"><i><svg viewBox="0 0 24 24"><use href="#i-close"></use></svg></i><span class="visually-hidden" data-t="nav.close"></span></a>
+          <i class="title-icon"><svg viewBox="0 0 24 24"><use href="#i-coin"></use></svg></i>
           <h1 id="payment-title" class="screen-title max"><span data-t="payment.title"></span> <span class="step" data-field="payment.alias"></span></h1>
           <button type="submit" form="payment-form" class="circle" data-attr-disabled="payment.cannotSave"><i><svg viewBox="0 0 24 24"><use href="#i-check"></use></svg></i><span class="visually-hidden" data-t="payment.save"></span></button>
         </nav>
@@ -384,6 +391,7 @@
       <header class="fixed screen-bar">
         <nav>
           <a class="button circle transparent" href="#client" data-action="back"><i><svg viewBox="0 0 24 24"><use href="#i-close"></use></svg></i><span class="visually-hidden" data-t="nav.close"></span></a>
+          <i class="title-icon"><svg viewBox="0 0 24 24"><use href="#i-calendar-plus"></use></svg></i>
           <h1 id="series-title" class="screen-title max"><span data-t="series.title"></span> <span class="step"><span data-t="step.series1"></span></span></h1>
           <a class="button circle" href="#series-when"><i><svg viewBox="0 0 24 24"><use href="#i-arrow-right"></use></svg></i><span class="visually-hidden" data-t="nav.next"></span></a>
         </nav>
@@ -421,6 +429,7 @@
       <header class="fixed screen-bar">
         <nav>
           <a class="button circle transparent" href="#series" data-action="back"><i><svg viewBox="0 0 24 24"><use href="#i-arrow-left"></use></svg></i><span class="visually-hidden" data-t="nav.back"></span></a>
+          <i class="title-icon"><svg viewBox="0 0 24 24"><use href="#i-calendar-plus"></use></svg></i>
           <h1 id="series-when-title" class="screen-title max"><span data-t="series.title"></span> <span class="step"><span data-t="step.series2"></span></span></h1>
           <a class="button circle" href="#series-period"><i><svg viewBox="0 0 24 24"><use href="#i-arrow-right"></use></svg></i><span class="visually-hidden" data-t="nav.next"></span></a>
         </nav>
@@ -477,6 +486,7 @@
       <header class="fixed screen-bar">
         <nav>
           <a class="button circle transparent" href="#series-when" data-action="back"><i><svg viewBox="0 0 24 24"><use href="#i-arrow-left"></use></svg></i><span class="visually-hidden" data-t="nav.back"></span></a>
+          <i class="title-icon"><svg viewBox="0 0 24 24"><use href="#i-calendar-plus"></use></svg></i>
           <h1 id="series-period-title" class="screen-title max"><span data-t="series.title"></span> <span class="step"><span data-t="step.series3"></span></span></h1>
           <button type="submit" form="series-period-form" class="circle"><i><svg viewBox="0 0 24 24"><use href="#i-check"></use></svg></i><span class="visually-hidden" data-t="series.submit"></span></button>
         </nav>
@@ -511,6 +521,7 @@
     <section id="start" class="screen" aria-labelledby="start-title">
       <header class="fixed screen-bar">
         <nav>
+          <i class="title-icon"><svg viewBox="0 0 24 24"><use href="#i-dumbbell"></use></svg></i>
           <h1 id="start-title" class="screen-title max" data-t="app.name"></h1>
         </nav>
       </header>
@@ -531,6 +542,7 @@
     <section id="settings" class="screen" aria-labelledby="settings-title">
       <header class="fixed screen-bar">
         <nav>
+          <i class="title-icon"><svg viewBox="0 0 24 24"><use href="#i-gear"></use></svg></i>
           <h1 id="settings-title" class="screen-title max" data-t="settings.title"></h1>
         </nav>
       </header>
@@ -573,12 +585,18 @@
           <span data-t="settings.erase"></span>
         </button>
       </fieldset>
+
+      <fieldset>
+        <legend data-t="settings.about"></legend>
+        <p class="small-text"><span data-t="settings.version"></span> <span data-field="settings.version"></span></p>
+      </fieldset>
     </section>
 
     <section id="client-new" class="screen full-dialog" data-nav="panel" aria-labelledby="client-new-title">
       <header class="fixed screen-bar">
         <nav>
           <a class="button circle transparent" href="#panel" data-action="back"><i><svg viewBox="0 0 24 24"><use href="#i-close"></use></svg></i><span class="visually-hidden" data-t="nav.close"></span></a>
+          <i class="title-icon"><svg viewBox="0 0 24 24"><use href="#i-user-plus"></use></svg></i>
           <h1 id="client-new-title" class="screen-title max" data-t="clientNew.title"></h1>
           <button type="submit" form="client-new-form" class="circle"><i><svg viewBox="0 0 24 24"><use href="#i-check"></use></svg></i><span class="visually-hidden" data-t="clientNew.save"></span></button>
         </nav>
@@ -603,6 +621,7 @@
       <header class="fixed screen-bar">
         <nav>
           <a class="button circle transparent" href="#schedule" data-action="back"><i><svg viewBox="0 0 24 24"><use href="#i-close"></use></svg></i><span class="visually-hidden" data-t="nav.close"></span></a>
+          <i class="title-icon"><svg viewBox="0 0 24 24"><use href="#i-calendar-plus"></use></svg></i>
           <h1 id="lesson-new-title" class="screen-title max" data-t="lessonNew.title"></h1>
           <button type="submit" form="lesson-new-form" class="circle"><i><svg viewBox="0 0 24 24"><use href="#i-check"></use></svg></i><span class="visually-hidden" data-t="lessonNew.save"></span></button>
         </nav>
@@ -654,6 +673,7 @@
 
   <dialog id="confirm" data-confirm-dialog>
     <form method="dialog">
+      <i class="title-icon"><svg viewBox="0 0 24 24"><use href="#i-alert"></use></svg></i>
       <p data-confirm-text></p>
       <div class="right-align">
         <button value="cancel" class="border" data-t="confirm.no"></button>
@@ -664,6 +684,7 @@
 
   <dialog id="void-payment" aria-labelledby="void-payment-title">
     <form method="dialog">
+      <i class="title-icon"><svg viewBox="0 0 24 24"><use href="#i-coin"></use></svg></i>
       <h2 id="void-payment-title" class="h6" data-t="client.payment.void.ask"></h2>
       <p><b data-field="client.alias"></b> <span data-t="client.debtSep"></span> <b data-field="client.asked.total"></b> <span data-t="client.debtSep"></span> <span data-field="client.asked.at"></span></p>
       <p data-show="client.asked.hasReceipt" data-t="client.payment.void.receipt"></p>
@@ -676,6 +697,7 @@
 
   <dialog id="archive-client" aria-labelledby="archive-client-title">
     <form method="dialog">
+      <i class="title-icon"><svg viewBox="0 0 24 24"><use href="#i-archive"></use></svg></i>
       <h2 id="archive-client-title" class="h6" data-t="client.archive.ask"></h2>
       <p><b data-field="client.alias"></b></p>
       <p data-show="client.hasDebt"><span data-t="client.now.debt"></span> <span data-field="client.debt"></span><span data-show="client.hasDebtMoney"> <span data-t="client.debtSep"></span> <span data-field="client.debtMoney"></span></span></p>
